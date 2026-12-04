@@ -12,6 +12,7 @@
 | `network-identity.txt` | NetworkPolicy、默认 deny、Cilium mesh-auth、Service Mesh |
 | `supply-chain.txt` | Harbor auto_scan/prevent_vul/immutable、镜像漏洞、签名/SBOM 工具 |
 | `patching.txt` | Rocky/Ubuntu 安全更新、内核、livepatch、重启编排 |
+| `rbac-subjects.txt` | cluster-admin 绑定、User/Group 主体、各 kubeconfig 证书身份、system:masters 绕过实测 |
 
 ## 关键数字
 

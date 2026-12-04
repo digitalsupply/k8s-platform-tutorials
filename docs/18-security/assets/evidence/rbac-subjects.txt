@@ -1,0 +1,54 @@
+# RBAC 主体证据（2026-12-04，kubeadm v1.35.9）
+# 对应教程：../../14-rbac-user-group-subjects.md
+
+== 1. cluster-admin 绑定主体 ==
+cluster-admin => Group:system:masters
+headlamp-root-cluster-admin => ServiceAccount:headlamp-root
+kubeadm:cluster-admins => Group:kubeadm:cluster-admins
+
+== 2. 全部 User/Group 主体（节选前 12 行）==
+cluster           cluster-admin                                      Group  system:masters                                   cluster-admin
+cluster           kubeadm:apiserver-kubelet-client                   User   kube-apiserver-kubelet-client                    system:kubelet-api-admin
+cluster           kubeadm:cluster-admins                             Group  kubeadm:cluster-admins                           cluster-admin
+cluster           kubeadm:get-nodes                                  Group  system:bootstrappers:kubeadm:default-node-token  kubeadm:get-nodes
+cluster           kubeadm:kubelet-bootstrap                          Group  system:bootstrappers:kubeadm:default-node-token  system:node-bootstrapper
+cluster           kubeadm:node-autoapprove-bootstrap                 Group  system:bootstrappers:kubeadm:default-node-token  system:certificates.k8s.io:certificatesigningrequests:nodeclient
+cluster           kubeadm:node-autoapprove-certificate-rotation      Group  system:nodes                                     system:certificates.k8s.io:certificatesigningrequests:selfnodeclient
+cluster           system:basic-user                                  Group  system:authenticated                             system:basic-user
+cluster           system:discovery                                   Group  system:authenticated                             system:discovery
+cluster           system:kube-controller-manager                     User   system:kube-controller-manager                   system:kube-controller-manager
+cluster           system:kube-scheduler                              User   system:kube-scheduler                            system:kube-scheduler
+cluster           system:monitoring                                  Group  system:monitoring                                system:monitoring
+
+== 3. 各 kubeconfig 证书身份 ==
+/etc/kubernetes/admin.conf                 O=kubeadm:cluster-admins, CN=kubernetes-admin
+/etc/kubernetes/super-admin.conf           O=system:masters, CN=kubernetes-super-admin
+/etc/kubernetes/controller-manager.conf    CN=system:kube-controller-manager
+/etc/kubernetes/scheduler.conf             CN=system:kube-scheduler
+/root/.kube/config                         O=kubeadm:cluster-admins, CN=kubernetes-admin
+
+== 4. kubelet 证书（轮换后实际使用）==
+subject=O=system:nodes, CN=system:node:m01
+notBefore=Oct  2 22:21:29 2026 GMT
+notAfter=Oct  2 22:21:29 2027 GMT
+
+== 5. system:masters 绕过 RBAC 实测 ==
+yes
+yes
+no
+
+== 6. kubeadm:cluster-admins 授权 reason ==
+RBAC: allowed by ClusterRoleBinding "kubeadm:cluster-admins" of ClusterRole "cluster-admin" to Group "kubeadm:cluster-admins"
+
+== 7. kube-scheduler 子资源权限（--subresource 用法）==
+no
+yes
+
+== 8. kubelet 身份 can-i（Node authorizer 不参与 SSAR）==
+no - No Object name found
+
+== 9. system:node ClusterRole 绑定（subjects 为空=权限不来自 RBAC）==
+
+== 10. system:authenticated 默认能力 ==
+no
+

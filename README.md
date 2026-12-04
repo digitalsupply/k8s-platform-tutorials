@@ -41,7 +41,7 @@
 | [15 面试速查](docs/15-interview-cheatsheet/README.md) | Linux/网络/存储/K8s/虚拟化/IaC/CI-CD/可观测性/三个不可逆 一句话答案 + 真机证据 + 纠偏 | 面试复习、快速定位知识盲区 |
 | [16 中间件 OS 层](docs/16-middleware-os/README.md) | Redis/MySQL/Kafka/Nginx/Java 的 THP、overcommit、page cache、fd、cgroup、JVM 容器化 | 管中间件、做 OS 调优的人 |
 | [17 SRE](docs/17-sre/README.md) | SLI/SLO/Error Budget、burn rate 多窗口、症状告警、SEV/IC、Postmortem、变更相关性 | 做 SRE、值班、事故管理的人 |
-| [18 安全](docs/18-security/README.md) | sudo/capability/NNP、SSH CA、auditd/AIDE/Falco、PAM、补丁、CIS/等保/国密、供应链、PSA/NetworkPolicy/mTLS | 做 Linux/K8s/云原生安全的人 |
+| [18 安全](docs/18-security/README.md) | sudo/capability/NNP、SSH CA、auditd/AIDE/Falco、PAM、补丁、CIS/等保/国密、供应链、PSA/NetworkPolicy/mTLS、RBAC 主体（User/Group/kubelet 认证授权/kubeconfig 身份） | 做 Linux/K8s/云原生安全的人 |
 | [19 仓库自审](docs/19-audit/README.md) | 对前 18 章的实测复核：P0 12 条（照抄会失败）、事实/版本/数量漂移清单、内部矛盾台账、现场真实故障 | 维护这套文档的人、想验证「教程是否可信」的人 |
 
 ---
