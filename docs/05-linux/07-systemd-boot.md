@@ -9,7 +9,9 @@
 > 为什么 `network-online.target` 会拖慢 13 秒；`systemd-run` 怎么临时限内存/CPU。**
 >
 > 虚拟化层引导（UEFI/Secure Boot/PXE/initramfs 缺驱动）见
-> [12 Proxmox 10-kvm-qemu-virtio-cloud-boot](../12-proxmox-pve/10-kvm-qemu-virtio-cloud-boot.md)。
+> [12 Proxmox 10-kvm-qemu-virtio-cloud-boot](../12-proxmox-pve/10-kvm-qemu-virtio-cloud-boot.md)；
+> 固件层 BIOS/UEFI 协议、MBR/GPT 必然性见
+> [10 固件与启动 BIOS/UEFI](10-firmware-bios-uefi.md)。
 
 ## 1. 当时的情况
 

@@ -49,9 +49,10 @@
 | [07 systemd 与启动](07-systemd-boot.md) | firmware→loader→kernel→systemd | 启动慢、服务起不来、unit 依赖 |
 | [08 内核参数与限制](08-kernel-params-limits.md) | sysctl、ulimit、systemd、cgroup | 参数不生效、fd/pid/内存限制 |
 | [09 跨层案例](09-case-studies.md) | PVE/Ceph/K8s/GitLab/Harbor 8 个案例 | 把前面概念串成排障链 |
+| [10 固件与启动 BIOS/UEFI](10-firmware-bios-uefi.md) | firmware→BIOS/UEFI、MBR/GPT、ESP 引导 | 为什么 BIOS 必 MBR、UEFI 必 GPT、"UEFI 开机"之意 |
 | [labs/](labs/README.md) | 8 个实验 | 动手验证 |
 
-推荐顺序：**01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09**。
+推荐顺序：**01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10**（10 与 07 互为补充：07 看耗时，10 看固件层协议）。
 如果正在排障，直接看 09 的案例，再回到对应章节。
 
 ## 一条主线
