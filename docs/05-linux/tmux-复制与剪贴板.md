@@ -80,7 +80,97 @@ Ctrl-b :  copy-pipe "cat > /tmp/opencode-out.txt"
 | 关闭 tmux 鼠标（让 Xshell 选择生效） | `Ctrl-b :` `set -g mouse off` |
 | 复制选中内容到文件 | `Ctrl-b :` `copy-pipe "cat > /tmp/xxx.txt"` |
 
-## 6. 相关章节
+## 6. tmux 版本差异与 opencode 鼠标配置（实测对比）
+
+> 场景：Rocky Linux 9.6（本机）vs Ubuntu/Debian 系（10.0.0.1），两台机器都跑
+> `tmux new -As opencode` + opencode，但复制行为和标签页点击表现不同。
+
+### 6.1 根因
+
+tmux 3.8（2026 年）默认 `mouse on`，而 tmux 3.3a 及更早版本默认 `mouse off`。
+`mouse on` 时 tmux 拦截鼠标事件，与 copy-mode 的鼠标选择冲突，导致
+`Ctrl-b` + `[` 进入 copy-mode 后鼠标选区失效。
+
+opencode TUI 默认开启鼠标捕获（`"mouse": true`），但标签页点击依赖鼠标事件
+传递——若 tmux 的 mouse 模式不正确，标签页无法点击。
+
+### 6.2 两台机器配置对比
+
+| 配置项 | 10.0.0.1（能用） | Rocky 9.6 本机（修复前 → 修复后） |
+|---|---|---|
+| tmux 版本 | 3.3a | 3.2a → **升级到 3.8** |
+| `~/.tmux.conf` | 无 | 需显式 `set -g mouse off` |
+| `default-terminal` | tmux-256color | `screen` → **tmux-256color** |
+| `mouse` | off（3.3a 默认） | on（3.8 默认）→ **off** |
+| `escape-time` | 500（默认） | 10 |
+| `set-clipboard` | external（默认） | on |
+| `allow-passthrough` | off（默认） | on |
+| `terminal-overrides` | 无 | `,*256col*:Tc` |
+| opencode `cli.json` | 无（全默认） | opencode-tabs 插件 → **已删除** |
+| opencode 版本 | 未知 | v2.4.5 |
+| `COLORTERM` | 空 | truecolor |
+
+### 6.3 修复步骤（Rocky Linux 9.6）
+
+**问题 1：tmux 3.2a 太旧**
+
+Rocky Linux 9 自带 tmux 3.2a（2021 年），鼠标协议支持差。从 galaxy4.net
+获取 RHEL 9 兼容的 tmux 3.8 RPM：
+
+```bash
+curl -kLO "https://galaxy4.net/repo/RHEL/9/x86_64/tmux-3.8-1.el9.x86_64.rpm"
+rpm -Uvh tmux-3.8-1.el9.x86_64.rpm
+tmux kill-server   # 杀掉旧 server
+```
+
+**问题 2：`default-terminal screen` 不支持 SGR 鼠标协议**
+
+创建 `~/.tmux.conf`：
+
+```tmux
+set -g default-terminal "tmux-256color"
+set -g mouse off              # 关键：3.8 默认 on，必须显式关掉
+set -ga terminal-overrides ",*256col*:Tc"
+set -g set-clipboard on
+set -g allow-passthrough on
+set -gs escape-time 10
+```
+
+**问题 3：opencode-tabs 插件与 mouse off 的取舍**
+
+opencode-tabs 插件提供可点击的会话标签页，但依赖鼠标事件传递。
+`mouse off` 后 copy-mode 正常但标签页无法点击；`mouse on` 后标签页可点击
+但 copy-mode 鼠标选择失效。两者互斥（opencode 已知限制，详见
+[GitHub issue #57472](https://github.com/anomalyco/opencode/issues/57472)）。
+
+最终选择：**删除插件，保持 mouse off**，用 copy-mode 复制文字。
+
+### 6.4 最终可用配置
+
+`~/.tmux.conf`：
+
+```tmux
+set -g default-terminal "tmux-256color"
+set -g mouse off
+set -ga terminal-overrides ",*256col*:Tc"
+set -g set-clipboard on
+set -g allow-passthrough on
+set -gs escape-time 10
+```
+
+`~/.config/opencode/cli.json`：
+
+```json
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": []
+}
+```
+
+重启：`tmux kill-server && tmux new -As opencode`，然后进 opencode。
+`Ctrl-b` + `[` 进入 copy-mode，鼠标选区正常工作。
+
+## 7. 相关章节
 
 - [07 systemd 与启动流程](07-systemd-boot.md)：启动与排障时查看 systemd 各阶段耗时。
 - [10 固件与启动 BIOS/UEFI](10-firmware-bios-uefi.md)：本机 UEFI + GPT + ESP 的启动链与排障映射。
