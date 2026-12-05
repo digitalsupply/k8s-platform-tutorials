@@ -52,3 +52,18 @@ no - No Object name found
 == 10. system:authenticated 默认能力 ==
 no
 
+
+== 11. kubeconfig 证书指纹对比与修复（2026-12-05）==
+-- 修复前 --
+/etc/kubernetes/admin.conf      24:80:86:9E:95:38:D6:C3:6D:D2:E1:B2:64:CF:98:BB:...（2027-10-03，VIP）
+/root/.kube/config             C4:8B:51:A2:B1:64:B2:F2:9A:60:52:4D:27:2B:DE:FF:...（2027-01-16，m01 直连）
+-- 修复：cp /etc/kubernetes/admin.conf ~/.kube/config && chmod 600 --
+/etc/kubernetes/admin.conf                 24:80:86:9E:95:38:D6:C3:6D:D2:E1:B2:64:CF:98:BB:6C:01:3A:C3:0A:6B:8C:86:FE:F5:E5:9F:5C:14:8B:1D
+/root/.kube/config                         24:80:86:9E:95:38:D6:C3:6D:D2:E1:B2:64:CF:98:BB:6C:01:3A:C3:0A:6B:8C:86:FE:F5:E5:9F:5C:14:8B:1D
+-- 修复后指向 --
+https://10.0.0.168:6443
+-- kubectl 正常验证 --
+NAME       STATUS   ROLES           AGE    VERSION
+m01        Ready    control-plane   322d   v1.35.9
+Username                                            kubernetes-admin
+Groups                                              [kubeadm:cluster-admins system:authenticated]

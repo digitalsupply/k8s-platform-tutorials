@@ -385,20 +385,37 @@ Warning: the list may be incomplete: node authorizer does not support user rule 
 集群内组件（kubelet/scheduler/controller-manager）都不读 `~/.kube/config`，
 各有 `/etc/kubernetes/*.conf`。
 
-### 5.3 实测发现：home 副本证书没跟着续期
+### 5.3 实测发现：home 副本证书没跟着续期（已修复）
 
-| 文件 | notAfter |
-|---|---|
-| `/etc/kubernetes/admin.conf` | 2027-10-03（10-03 续过） |
-| `/root/.kube/config` | **2027-01-16** |
+**修复前**（2026-12-04 复查）两份 kubeconfig 的证书**不是同一张**：
+
+| | `/etc/kubernetes/admin.conf` | `~/.kube/config`（修复前） |
+|---|---|---|
+| 证书指纹 SHA256 | `24:80:86:9E:95:38:D6:C3:6D:D2:E1:B2:64:CF:98:BB:...` | `C4:8B:51:A2:B1:64:B2:F2:9A:60:52:4D:27:2B:DE:FF:...` |
+| notAfter | 2027-10-03（10-03 续过） | **2027-01-16** |
+| 指向服务器 | `https://10.0.0.168:6443`（VIP） | `https://10.0.0.61:6443`（m01 直连） |
 
 2026-10-03 那次 `kubeadm certs renew` 只更新了 `/etc/kubernetes/admin.conf`，
-没更新 home 副本。**2026-12-04 复查：约 43 天后 `~/.kube/config` 会 401
-（certificate expired），而 admin.conf 还能用大半年。**
+没同步 home 副本。当时约剩 43 天就会 401（certificate expired），而
+admin.conf 还能用大半年；同时 home 副本直连 m01，m01 维护时会连不上。
+
+**修复**（2026-12-05 已执行）：
 
 ```bash
 cp /etc/kubernetes/admin.conf ~/.kube/config && chmod 600 ~/.kube/config
 ```
+
+**修复后验证**（2026-12-05 实测）：
+
+```text
+证书指纹：两份完全一致（24:80:86:9E...）
+指向服务器：https://10.0.0.168:6443（VIP）
+kubectl get nodes → 3 control-plane Ready
+kubectl auth whoami → kubernetes-admin / [kubeadm:cluster-admins system:authenticated]
+```
+
+口诀：**集群内组件各自读 `/etc/kubernetes/*.conf`；人员日常用 `~/.kube/config`，
+证书续期后必须同步它，且最好指向 VIP 而不是某台控制面直连 IP。**
 
 ### 5.4 使用方式
 
@@ -419,7 +436,7 @@ kubectl config use-context kubernetes-admin@kubernetes    # 切 context
 | 1 | `super-admin.conf` 在控制面节点上 | 谁拿到文件谁就是超级管理员，删 CRB 无效 | 离线保管；收紧 `/etc/kubernetes/pki/ca.key` 权限 |
 | 2 | `kubeadm:cluster-admins` 仍绑内置 `cluster-admin` | 名义可审计，实际没降权 | 换成自定义 ClusterRole |
 | 3 | `headlamp/headlamp-root` SA 全权 | 业务侧第 3 个全权入口，token 泄露面大 | 评估降权或收敛命名空间 |
-| 4 | home kubeconfig 证书 2027-01-16 到期 | 43 天后 401 | 见 5.3 修复命令 |
+| 4 | ~~home kubeconfig 证书 2027-01-16 到期~~ **已修复（2026-12-05）**：同步 admin.conf 并指向 VIP，见 5.3 | ~~43 天后 401~~ 已消除 | 续期后记得同步 home 副本 |
 | 5 | `impersonate` 权限（当前 admin 可 `impersonate users/serviceaccounts`） | `--as-group=system:masters` 可抬任意身份 | 对 impersonate 调用单独审计告警 |
 | 6 | 无 audit policy（见 10 号文档） | 特权组使用不可追溯 | 开 audit 并对 `system:masters`/`impersonate`/CRB 变更告警 |
 
