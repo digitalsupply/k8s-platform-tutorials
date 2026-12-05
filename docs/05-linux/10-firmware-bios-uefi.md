@@ -54,6 +54,30 @@
 
 **关键观察**：整条链里**没有任何一步去读硬盘前 512 字节的 MBR 引导代码**。固件是直接按 GPT 分区表找到 ESP、再按文件路径加载 `.efi` 的。这正是 UEFI 启动与 BIOS 启动最本质的差异，也是后面所有结论的起点。
 
+### 2.1 一个极易混淆的点：`/boot` 与 `/boot/efi` 不是一回事
+
+启动链里最容易踩的坑，是把两个都叫 "boot" 的路径当成同一个东西。本机实测它们**在不同分区、装不同内容**：
+
+| 路径 | 实际所在分区 | 装了什么 |
+|---|---|---|
+| **`/boot/efi`**（ESP） | 独立分区 `nvme0n1p2`（vfat，1G） | **只有 EFI 引导程序**：`shimx64.efi`、`grubx64.efi`、`BOOTx64.efi` 等 `.efi` 文件。**没有内核** |
+| **`/boot`**（内核目录） | **LVM 的 `pve-root`**（`findmnt` 验证：`/boot` 来自 `/dev/mapper/pve-root`，ext4） | **内核** `vmlinuz`、`initrd.img`、`grub.cfg`、`config-*`、`System.map` |
+
+两者在启动链中的角色完全不同：
+
+```text
+SPI Flash(主板)          ESP /boot/efi (p2)        LVM pve-root (p3)
+[UEFI 固件本体]          [只有 .efi 引导程序]       [内核 + initramfs + 根系统]
+   │                        │                          │
+   │ 固件从这里起跑          │ 固件加载 shim→GRUB        │ GRUB 在这里找 kernel，
+   │                        │                          │ 挂载根，进入 PVE
+   └── 初始化硬件 ─────────► 加载 BOOTx64.efi ───────► 加载 vmlinuz + initrd
+```
+
+**要点**：`/boot/efi`（ESP）只是"门钥匙"，里面只有引导程序；PVE 的本体（内核 + 根文件系统）在 LVM 根分区上，不在 ESP 里。固件根据 ESP 里的引导程序启动，引导程序再根据 LVM 根分区里的内核启动 PVE。
+
+排障提示：若误把内核放进 ESP、或把 ESP 当普通分区格式化，会导致"有引导程序却找不到内核"或"引导直接丢失"——先 `findmnt -T /boot` 和 `findmnt -T /boot/efi` 确认两者各在哪个分区，再排查。
+
 ## 3. BIOS 与 UEFI 的本质区别
 
 | 维度 | 传统 BIOS（Legacy） | UEFI |
