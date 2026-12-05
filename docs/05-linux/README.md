@@ -107,6 +107,7 @@ ssh root@10.0.0.61 'bash -s' < docs/05-linux/scripts/collect_linux_evidence.sh >
 |---|---|
 | [sudo-su-详解.md](sudo-su-详解.md) | su/sudo、PAM、setuid、无密码 SSH、直接进 root 的原理与实验 |
 | [tmux-复制与剪贴板.md](tmux-复制与剪贴板.md) | Win+Xshell+SSH+tmux+opencode 场景下复制输出：tmux 复制模式、复制到 Windows 剪贴板、copy-pipe |
+| [性能排查-CPU与IO.md](性能排查-CPU与IO.md) | 系统卡先看 CPU 与 IO；load 高不等于 CPU 受限，用 top/iostat/iotop/vmstat 定位 CPU 忙还是等 IO |
 | [notes/worker-disk-expansion-20261028.md](notes/worker-disk-expansion-20261028.md) | PVE 虚拟盘在线扩容：分区/LVM/ext4 全链路 |
 | [notes/memory-analysis-m01.md](notes/memory-analysis-m01.md) | m01 节点内存构成、进程 TOP、Pod/容器内存拆解 |
 | [notes/app-removal-record.md](notes/app-removal-record.md) | 宿主机 Zabbix/MariaDB/nginx/php-fpm 下线记录 |
