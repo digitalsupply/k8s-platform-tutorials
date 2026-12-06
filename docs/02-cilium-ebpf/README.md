@@ -152,6 +152,7 @@ Hubble 正常，Ingress/NodePort/VIP 全部 200。
 
 | 文档 | 内容 |
 |---|---|
+| [Pod地址-hostNetwork-cilium_host-router-health解析.md](Pod地址-hostNetwork-cilium_host-router-health解析.md) | 节点 Pod IP、hostNetwork、cilium_host router、health endpoint，以及 Pod 网络类型全景 |
 | [cilium-tutorial-basic-to-advanced-20261109.md](notes/cilium-tutorial-basic-to-advanced-20261109.md) | 从 K8s 网络基础到 Cilium 进阶的完整教程，含本集群能力矩阵 |
 | [cilium-calico-migration-analysis-20261107.md](notes/cilium-calico-migration-analysis-20261107.md) | 迁移代价、性能、可观测性收益评估（含 15–23 人天估算） |
 | [cilium-migration-assessment.md](notes/cilium-migration-assessment.md) | 早期可行性评估 |
