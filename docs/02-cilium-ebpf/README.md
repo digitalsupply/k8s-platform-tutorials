@@ -163,7 +163,9 @@ Hubble 正常，Ingress/NodePort/VIP 全部 200。
 | [calico-to-cilium-full-cutover-20261109.md](notes/calico-to-cilium-full-cutover-20261109.md) | 全量切换执行报告（Calico 移除、Cilium 接管） |
 | [cilium-kubeproxy-replacement-20261109.md](notes/cilium-kubeproxy-replacement-20261109.md) | 删除 kube-proxy，开启 KPR/Host BPF/BPF masquerade |
 | [cilium-leftover-cleanup-20261109.md](notes/cilium-leftover-cleanup-20261109.md) | 清理 KUBE-*/cali-* 规则，修复探针 NetworkPolicy |
-| [service-to-pod-datapath-and-node-cli.md](notes/service-to-pod-datapath-and-node-cli.md) | Service 怎么找到 Pod：kube-proxy 规则链 vs Cilium BPF Map；节点 CLI 安装与常用命令；TC ingress/egress 与 clsact 详解 |
+| [service-to-pod-datapath-and-node-cli.md](notes/service-to-pod-datapath-and-node-cli.md) | Service 怎么找到 Pod：kube-proxy 规则链 vs Cilium BPF Map；节点 CLI 全套安装（6 节点实测）与常用命令；TC ingress/egress 与 clsact 详解 |
+| [ip-a-output-node-interfaces.md](notes/ip-a-output-node-interfaces.md) | `ip a` 输出解读：cilium_host/cilium_net/lxc_health/lxc&lt;podId&gt; 各自作用、对端 netns、容器 ID 反查 Pod |
+| [service-troubleshooting-order.md](notes/service-troubleshooting-order.md) | Service 访问不通的排查顺序：为什么从 Endpoints 开始而不是 ClusterIP（判定树） |
 | [calico-vs-cilium-function-performance-policy-analysis-20261109.md](notes/calico-vs-cilium-function-performance-policy-analysis-20261109.md) | 功能、性能、NetworkPolicy 差异对比 |
 | [metallb-speaker-vs-cilium-l2-analysis-20261109.md](notes/metallb-speaker-vs-cilium-l2-analysis-20261109.md) | MetalLB Speaker 与 Cilium L2 的平替分析 |
 | [metallb-speaker-to-cilium-l2-replacement-report-20261109.md](notes/metallb-speaker-to-cilium-l2-replacement-report-20261109.md) | L2 宣告替换执行报告 |

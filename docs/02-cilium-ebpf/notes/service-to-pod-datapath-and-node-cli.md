@@ -191,30 +191,59 @@ NetworkPolicy（Calico `cali-*` 链）。所以"Calico + kube-proxy"是两个组
 agent 本身是 **hostNetwork Pod**（实测 `hostNetwork=true`，挂载 `/sys/fs/bpf`、
 `/var/run/cilium` 等），所以 Pod 里的视角 = 节点视角，不需要 nsenter 进 netns。
 
-### 3.2 节点 CLI 安装（已实测）
+### 3.2 节点 CLI 全套安装（已实测：6 节点全装）
+
+镜像里共 10 个 cilium* 可执行文件，其中 6 个是 CLI 套件：
+
+| 程序 | 用途 |
+|---|---|
+| `cilium-dbg` | 主调试工具：status / bpf lb / ipcache / nat / endpoint / service / identity |
+| `cilium` | symlink → cilium-dbg（镜像里就是这样） |
+| `hubble` | 流日志：`observe --since` / `--type drop` / `--to-ip` |
+| `cilium-health` | 集群健康：`cilium-health status`（节点间连通） |
+| `cilium-health-responder` | 健康探测进程本体（调试 health 问题时可手动起） |
+| `cilium-bugtool` | 一键收集全套诊断（bpf 表 + 日志 + 内核信息），提 issue 用 |
+
+**不装**：`cilium-agent`（agent 进程本体）、`cilium-envoy` + 两个 envoy 辅助程序（Envoy 数据面本体）、
+`cilium-mount`/`cilium-sysctlfix`（agent 启动时的一次性 helper）——运行时组件，无 CLI 用途。
 
 ```bash
-# 1) 从某节点的 cilium pod 拷出二进制
+# 1) 从某节点的 cilium pod 拷出（hostNetwork Pod，socket 节点可直接用）
 POD=$(kubectl -n kube-system get pod -l k8s-app=cilium \
-  --field-selector spec.nodeName=worker01 -o jsonpath='{.items[0].metadata.name}')
-kubectl cp kube-system/$POD:/usr/bin/cilium-dbg /tmp/cilium-dbg
-kubectl cp kube-system/$POD:/usr/bin/hubble     /tmp/hubble
+  --field-selector spec.nodeName=m01 -o jsonpath='{.items[0].metadata.name}')
+for b in cilium-dbg cilium hubble cilium-health cilium-health-responder cilium-bugtool; do
+  kubectl cp kube-system/$POD:/usr/bin/$b /tmp/$b
+done
 
-# 2) 装到本节点和远端节点
-cp /tmp/cilium-dbg /tmp/hubble /usr/local/bin/ && chmod 755 /usr/local/bin/{cilium-dbg,hubble}
-scp /tmp/cilium-dbg /tmp/hubble root@<node>:/usr/local/bin/
-ssh root@<node> 'chmod 755 /usr/local/bin/cilium-dbg /usr/local/bin/hubble'
+# 2) 本机安装
+cp /tmp/cilium-dbg /tmp/hubble /tmp/cilium-health \
+   /tmp/cilium-health-responder /tmp/cilium-bugtool /usr/local/bin/
+chmod 755 /usr/local/bin/cilium-dbg /usr/local/bin/hubble \
+           /usr/local/bin/cilium-health /usr/local/bin/cilium-health-responder \
+           /usr/local/bin/cilium-bugtool
+ln -sf cilium-dbg /usr/local/bin/cilium
+
+# 3) 分发其余节点（ssh + scp）
+for ip in <其余节点 IP...>; do
+  scp -q /tmp/cilium-dbg /tmp/hubble /tmp/cilium-health \
+        /tmp/cilium-health-responder /tmp/cilium-bugtool root@$ip:/usr/local/bin/
+  ssh root@$ip 'chmod 755 /usr/local/bin/cilium-* /usr/local/bin/hubble && ln -sf cilium-dbg /usr/local/bin/cilium'
+done
 ```
 
-验证：
+验证（6 节点全部实测通过）：
 
 ```text
 $ cilium-dbg version
 Client: 1.20.4 beb276d2 ...   Daemon: 1.20.4 beb276d2 ...
+$ hubble version
+hubble v1.20.4@HEAD-beb276d2 compiled with go1.26.10
+$ cilium-health status
+Cluster health: 6/6 reachable
+$ cilium-bugtool --help   → ok
 ```
 
 **节点上跑 cilium-dbg = 进该节点 agent 的视角**，和 `kubectl exec` 等价。
-注意：`cilium-dbg` 查的是**本节点**的表，跨节点必须逐节点看。
 
 ### 3.3 hubble 的两个层次
 
@@ -222,6 +251,35 @@ Client: 1.20.4 beb276d2 ...   Daemon: 1.20.4 beb276d2 ...
 - 集群级观测：经 hubble-relay（`hubble observe --server <relay>:4245`）或 Hubble UI；
 - cilium-operator 是控制面组件（2/2），**不是每节点**，别在节点上找它；
 - cilium-health 只做集群健康探测，不用于排障命令。
+
+### 3.4 为什么要"每节点一份"？数据面是每节点独立的
+
+Cilium 的数据面**每节点独立**：每节点 agent 有自己的 BPF Map（LB/ipcache/nat）、
+自己的 endpoint、自己的 /24。CLI 只是连**本机 socket**
+`/var/run/cilium/cilium.sock` 的客户端——实测对比：
+
+```text
+m01     endpoint list → 只有 m01 的 Pod（10.244.0.x），IPAM: 10.244.0.0/24
+worker01 endpoint list → 只有 worker01 的 Pod，IPAM: 10.244.3.0/24
+```
+
+在 m01 上跑 `cilium-dbg bpf lb list` 永远看不到 worker01 的表——
+**没有"中央查询"这条路**，agent 之间不同步 BPF Map（同步的是 CiliumNode/identity
+这类控制面数据）。
+
+三种等价入口（选一个）：
+
+| 方式 | 命令 | 要不要装节点 CLI |
+|---|---|---|
+| kubectl exec（零安装） | `kubectl -n kube-system exec <该节点的cilium-pod> -- cilium-dbg bpf lb list` | 不用 |
+| 节点 CLI（本文已装） | `ssh worker01 && cilium-dbg bpf lb list` | 要 |
+| 批量脚本 | 循环 ssh 或循环 kubectl exec | 都不装也行 |
+
+**例外——集群级视图不需要逐节点**：hubble-relay 聚合全集群流日志
+（`hubble observe --server <relay>:4245` 或 UI）。数据面表必须到对应节点，
+流量观测可以一处看全集群。
+
+升级 cilium 后节点二进制不会自动更新，按同样流程重新拷一次即可。
 
 ---
 
