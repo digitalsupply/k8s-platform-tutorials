@@ -75,6 +75,9 @@ IngressRoute 必须和后端 Service **在同一个命名空间**。跨命名空
 - **kube-proxy** watch API，把 Service 翻译成 iptables/IPVS/nftables 规则；
 - **Cilium KPR** 则把 Service 翻译成 eBPF Map，在 socket/TC 层完成 DNAT。
 
+完整链路（Service selector → EndpointSlice → DNS → kube-proxy/Cilium → DNAT）见
+[11-service-endpointslice-kube-proxy-vs-cilium.md](11-service-endpointslice-kube-proxy-vs-cilium.md)。
+
 ### 6. IPIP 与 VXLAN
 
 | 封装 | 开销 | MTU | 特点 |
@@ -237,6 +240,7 @@ providers:
 
 | 文档 | 内容 |
 |---|---|
+| [11-service-endpointslice-kube-proxy-vs-cilium.md](11-service-endpointslice-kube-proxy-vs-cilium.md) | Service selector → EndpointSlice → DNS → kube-proxy/Cilium 数据面，含 kube-dns 实测与 Calico 对比 |
 | [10-network-troubleshooting.md](10-network-troubleshooting.md) | 时间特征、TCP 状态/队列、内核参数、命令卡、DNS ndots、HTTP/超时、LB、MTU、容量与 12 场景 |
 | [traefik-routing-architecture.md](notes/traefik-routing-architecture.md) | 所有 IngressRoute 的域名、后端、TLS、访问链路 |
 | [ingressroute-fix-summary.md](notes/ingressroute-fix-summary.md) | IngressRoute 域名修复记录 |
