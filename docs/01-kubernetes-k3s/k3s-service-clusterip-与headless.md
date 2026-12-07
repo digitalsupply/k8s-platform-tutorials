@@ -47,12 +47,15 @@ spec:
     - port: 9090   # 管理
 ```
 
-- 后端 Pod：`my-cluster-single-pool-0`（Strimzi 管理的 Kafka broker，当前单 broker），
-  Endpoint 为 `10.244.5.177`。
-- 扩成多 broker 时，每个 broker 有**独立稳定的 DNS 名**：
+- **本集群当前是单 broker**：Strimzi 用 `kafkaNodePools` 定义节点池，只有一个池
+  `single-pool`、副本数为 1，Pod 名规则为 `<集群名>-<池名>-<序号>`，因此**只有
+  `my-cluster-single-pool-0`，没有 `-1`**。Endpoint 为 `10.244.5.177`。
+- **把池副本数调大（如 `replicas: 3`）后**，才会出现 `-0`、`-1`、`-2`，此时每个 broker
+  才有**独立稳定的 DNS 名**（注意：`-1`、`-2` 是扩副本后的假设情形，当前集群并不存在）：
   ```
   my-cluster-single-pool-0.my-cluster-kafka-brokers.kafka.svc.cluster.local → broker-0 的 IP
   my-cluster-single-pool-1.my-cluster-kafka-brokers.kafka.svc.cluster.local → broker-1 的 IP
+  my-cluster-single-pool-2.my-cluster-kafka-brokers.kafka.svc.cluster.local → broker-2 的 IP
   ```
 - 集群内组件可按名字**精确连到指定 broker**；Pod 重建后 DNS 名不变。这才是"有状态、区分不同 Pod"。
 
