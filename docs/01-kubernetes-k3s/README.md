@@ -232,6 +232,7 @@ Calico `3.32.2`，Prometheus 125/125 targets up；6/6 节点均为 `x86-64-v3`�
 | [k3s-pod-process-chain.md](k3s-pod-process-chain.md) | 从 systemd 到 shim 到容器进程的完整启动链路 |
 | [k3s-pod-概念观测实验.md](k3s-pod-概念观测实验.md) | 10 个 Checkpoint：UID、sandbox、netns、PID、cgroup、overlayfs |
 | [k3s-cilium-网络分析.md](k3s-cilium-网络分析.md) | Pod/Service 网段、Cilium eBPF 与 Calico 的机制对比 |
+| [k3s-service-clusterip-与headless.md](k3s-service-clusterip-与headless.md) | 普通 ClusterIP vs Headless：两种用法、DNS 实测对比，及本集群 Kafka/CNPG/prometheus-kubelet 实例 |
 
 ### Kubernetes 1.35 与升级
 
