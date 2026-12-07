@@ -260,3 +260,8 @@ Hubble 透视的是**经过本节点的流 + L3/L4 语义**，不是应用层说
 重启即失忆，历史留存靠 metrics 计数或外部导出。它透视的是 L3/L4 的流语义——
 谁（identity）以什么协议端口访问谁、判定放行还是丢、丢的原因；L7/应用语义要
 Envoy 和 tracing 补。**
+
+## 相关文档
+
+- 数据去向决策与 Prometheus 闭环落地（metrics/Loki/OTel 对比 + 告警规则）：
+  [hubble-data-pipeline-decision.md](../../04-monitoring-gitops/notes/hubble-data-pipeline-decision.md)

@@ -291,6 +291,7 @@ curl -s 'http://tempo3-query-frontend.logging.svc:3200/api/search?limit=5'
 | [alert-fix-execution-report.md](notes/alert-fix-execution-report.md) | P0/P1 修复执行，推翻三处误判 |
 | [cluster-alert-effectiveness-report.md](notes/cluster-alert-effectiveness-report.md) | 告警有效性分析 |
 | [告警根因分析.md](notes/告警根因分析.md) | 告警根因与处置落地 |
+| [hubble-data-pipeline-decision.md](notes/hubble-data-pipeline-decision.md) | Hubble 数据去向决策：Prometheus metrics / Loki / OTel 收益成本对比；Prometheus 闭环实测落地（chart SM + cilium-hubble-alerts 告警规则，GitOps 同步） |
 | [wecom-alert-receiver-20261001/](notes/wecom-alert-receiver-20261001/) | 企业微信双出口变更、失效规则、mcrun 事故 |
 
 ### 日志 / 追踪
