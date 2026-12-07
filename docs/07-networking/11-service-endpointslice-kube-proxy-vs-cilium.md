@@ -607,3 +607,12 @@ kubectl -n kube-system exec "$CILIUM_POD" -- \
 一句话：
 
 > **Service 负责“声明要哪些 Pod”，EndpointSlice 负责“记录 Pod IP”，DNS 负责“名字到 ClusterIP”，kube-proxy/Cilium 负责“ClusterIP 到 PodIP 的最后一跳”。**
+
+---
+
+## 相关文档
+
+- [12 · Service 不通排查：CoreDNS、EndpointSlice 还是数据面](12-service-dns-endpoint-troubleshooting.md)
+- [02 · Service→Pod 数据面与节点 CLI/TC](../02-cilium-ebpf/notes/service-to-pod-datapath-and-node-cli.md)
+- [02 · Service 访问不通排查顺序](../02-cilium-ebpf/notes/service-troubleshooting-order.md)
+- [kube-proxy / Service / iptables 三者关系](notes/kube-proxy-service-iptables-explained.md)

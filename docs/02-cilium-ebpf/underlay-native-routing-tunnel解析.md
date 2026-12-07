@@ -488,4 +488,5 @@ Pod 报文不封装
 - [Pod 地址、hostNetwork 与 cilium_host router / health 解析](Pod地址-hostNetwork-cilium_host-router-health解析.md)
 - [cilium-bpf-ipcache解析.md](cilium-bpf-ipcache解析.md)
 - [Pod 互通排查：同节点与跨节点](Pod互通排查-同节点与跨节点.md)
+- [`ip a` 输出解读：cilium_host / cilium_net / lxc*](notes/ip-a-output-node-interfaces.md)
 - [07 · Service 不通排查](../07-networking/12-service-dns-endpoint-troubleshooting.md)

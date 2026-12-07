@@ -850,5 +850,6 @@ kube-proxy 只负责 Service VIP；Pod 到 Pod 是 CNI 路由。
 
 - [underlay 与 Cilium native routing / tunnel 的区别](underlay-native-routing-tunnel解析.md)
 - [Pod 地址、hostNetwork 与 cilium_host router / health 解析](Pod地址-hostNetwork-cilium_host-router-health解析.md)
+- [`ip a` 输出解读：cilium_host / cilium_net / lxc*](notes/ip-a-output-node-interfaces.md)
 - [07 · Service 不通排查](../07-networking/12-service-dns-endpoint-troubleshooting.md)
 - [07 · 网络故障排查](../07-networking/10-network-troubleshooting.md)

@@ -286,6 +286,10 @@ B. 超时 / NXDOMAIN / SERVFAIL
 
 这是最重要的一刀。
 
+> 如果客户端已经解析出 ClusterIP（或直接用 ClusterIP 访问），下一步应直接从 EndpointSlice 开始，
+> 而不是继续在 ClusterIP 上打转。这条“从 Endpoints 开始”的判定树见
+> [02 · Service 访问不通排查顺序](../02-cilium-ebpf/notes/service-troubleshooting-order.md)。
+
 ### 第 2 步：如果 DNS 失败
 
 查 CoreDNS 本身：
@@ -579,5 +583,7 @@ getent hosts <svc>
 - [11 · Service 怎么找到 Pod：EndpointSlice、kube-proxy 与 Cilium 对比](11-service-endpointslice-kube-proxy-vs-cilium.md)
 - [10 · 网络故障排查](10-network-troubleshooting.md)
 - [kube-proxy / Service / iptables 三者关系](notes/kube-proxy-service-iptables-explained.md)
+- [02 · Service 访问不通排查顺序](../02-cilium-ebpf/notes/service-troubleshooting-order.md)
+- [02 · Service→Pod 数据面与节点 CLI/TC](../02-cilium-ebpf/notes/service-to-pod-datapath-and-node-cli.md)
 - [02 · Pod 互通排查：同节点与跨节点](../02-cilium-ebpf/Pod互通排查-同节点与跨节点.md)
 - [02 · underlay 与 Cilium native routing / tunnel 的区别](../02-cilium-ebpf/underlay-native-routing-tunnel解析.md)

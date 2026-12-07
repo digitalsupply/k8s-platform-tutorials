@@ -111,4 +111,6 @@ cilium-dbg bpf lb list | grep <clusterIP>
 
 - Service→Pod 的完整链路与 kube-proxy/Cilium 对比：
   [07-networking/11-service-endpointslice-kube-proxy-vs-cilium.md](../../07-networking/11-service-endpointslice-kube-proxy-vs-cilium.md)
+- Service 不通的分层排查（DNS / EndpointSlice / 后端 / 策略）：
+  [07-networking/12-service-dns-endpoint-troubleshooting.md](../../07-networking/12-service-dns-endpoint-troubleshooting.md)
 - 节点 CLI 安装与 BPF 表命令：[service-to-pod-datapath-and-node-cli.md](service-to-pod-datapath-and-node-cli.md)
