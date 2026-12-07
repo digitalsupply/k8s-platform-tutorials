@@ -8,6 +8,12 @@
 > LB、容器/MTU、指标、容量、12 场景、黑名单、复习顺序）都保留，但数字换成本环境实测。
 >
 > 证据：[`assets/network-troubleshooting/`](assets/network-troubleshooting/README.md)。
+>
+> 按路径拆开的专项排查：
+> Pod 互通（同节点 / 跨节点）见
+> [02 · Pod互通排查-同节点与跨节点](../02-cilium-ebpf/Pod互通排查-同节点与跨节点.md)；
+> Service 不通（DNS / EndpointSlice / 后端 / 策略）见
+> [12-service-dns-endpoint-troubleshooting.md](12-service-dns-endpoint-troubleshooting.md)。
 
 ## 0. 本环境链路与关键值
 

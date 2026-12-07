@@ -77,6 +77,8 @@ IngressRoute 必须和后端 Service **在同一个命名空间**。跨命名空
 
 完整链路（Service selector → EndpointSlice → DNS → kube-proxy/Cilium → DNAT）见
 [11-service-endpointslice-kube-proxy-vs-cilium.md](11-service-endpointslice-kube-proxy-vs-cilium.md)。
+Service 不通时如何区分 CoreDNS、EndpointSlice、后端端口、策略与数据面，见
+[12-service-dns-endpoint-troubleshooting.md](12-service-dns-endpoint-troubleshooting.md)。
 
 ### 6. IPIP 与 VXLAN
 
@@ -98,6 +100,10 @@ options ndots:5
 
 访问 `n8n-svc.n8n.svc.cluster.local` 会先尝试多个 search 后缀；如果 CoreDNS 慢或
 NetworkPolicy 挡了 53 端口，就会出现“短域名能通、长域名超时”或相反。
+
+CoreDNS 只负责“名字 → ClusterIP”；解析成功但连接失败时，应继续查 EndpointSlice、
+后端端口和策略，见
+[12-service-dns-endpoint-troubleshooting.md](12-service-dns-endpoint-troubleshooting.md)。
 
 ### 8. Helm release 与 ArgoCD 的归属边界
 
@@ -240,6 +246,7 @@ providers:
 
 | 文档 | 内容 |
 |---|---|
+| [12-service-dns-endpoint-troubleshooting.md](12-service-dns-endpoint-troubleshooting.md) | Service 不通分层：DNS、EndpointSlice、后端端口、策略、`internalTrafficPolicy`，含 open-webui / hubble-peer 实测 |
 | [11-service-endpointslice-kube-proxy-vs-cilium.md](11-service-endpointslice-kube-proxy-vs-cilium.md) | Service selector → EndpointSlice → DNS → kube-proxy/Cilium 数据面，含 kube-dns 实测与 Calico 对比 |
 | [10-network-troubleshooting.md](10-network-troubleshooting.md) | 时间特征、TCP 状态/队列、内核参数、命令卡、DNS ndots、HTTP/超时、LB、MTU、容量与 12 场景 |
 | [traefik-routing-architecture.md](notes/traefik-routing-architecture.md) | 所有 IngressRoute 的域名、后端、TLS、访问链路 |

@@ -9,6 +9,9 @@
 > 历史集群曾使用 `Calico + kube-proxy(iptables)`；iptables 链的逐条解析见
 > [kube-proxy-service-iptables-explained.md](notes/kube-proxy-service-iptables-explained.md)。
 >
+> 本文讲“Service 如何找到 Pod”；Service 不通时如何分层排查见
+> [12-service-dns-endpoint-troubleshooting.md](12-service-dns-endpoint-troubleshooting.md)。
+>
 > 文中 IP 是 2026-12-06 的实测值，Pod/Service 重建后会变；“谁负责选后端”的结论不变。
 
 ---
