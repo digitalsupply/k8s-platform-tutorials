@@ -93,7 +93,8 @@
 | 动态 inventory | 从 API 生成主机清单 | inventory_k8s.py 3 cp + 3 worker |
 | roles | tasks/defaults/handlers 打包复用 | roles/preflight |
 | 何时不用 Ansible | 大规模/频繁重建转镜像 | 6 节点合适；1000 节点需分批 |
-| Terraform state | 远端+锁+加密 | 当前本地 state，无 backend（反面） |
+| Terraform state | 远端 + 锁 + 加密 + 版本；state 是映射不是备份 | Proxmox 本地 state（反面）；Lighthouse 案例见 11 章 |
+| 云上防火墙 | 整表独占资源，配置漏规则会删 SSH；provider 读不到的 IPv6 等于不存在 | 9→21 条，Terraform 未 apply，改用追加 API |
 | plan/drift | plan 带 refresh 才检测 drift | `-refresh=false` 无变化；真实 plan 3 台漂移 |
 | GitOps | Git 单一事实源 + selfHeal | ArgoCD 31 App；Flux 未部署 |
 
@@ -363,7 +364,7 @@ Kafka PDB `minAvailable=0` 基本没有保护。PDB 要同时看 `ALLOWED DISRUP
 | [04-storage.md](04-storage.md) | 分区、LVM、RAID、文件系统、fstab、NFS、Ceph、云盘、CSI、SMART |
 | [05-kubernetes.md](05-kubernetes.md) | 控制面/节点/资源/QoS/PDB/探针/升级/备份/扩展/多租户/进阶 |
 | [06-virtualization-boot.md](06-virtualization-boot.md) | KVM/QEMU/virtio/virsh、云 vs 物理、IMDSv2、cloud-init、Packer、云镜像 vs ISO、UEFI/PXE/initramfs |
-| [07-iac-gitops.md](07-iac-gitops.md) | Ansible 幂等/handlers/check/delegate/inventory/roles、Terraform state/plan/drift/import、GitOps、演进 |
+| [07-iac-gitops.md](07-iac-gitops.md) | Ansible 幂等/handlers/check/delegate/inventory/roles、Terraform state/plan/drift/import、云防火墙整表独占、GitOps、演进 |
 | [08-cicd-release.md](08-cicd-release.md) | 流水线阶段、缓存/并行、多阶段/分层、tag、滚动/蓝绿/金丝雀/Flag、回滚、expand-contract、Harbor/buildx |
 | [09-observability.md](09-observability.md) | 指标类型/基数、PromQL、黑盒/白盒分层、日志/轮转、Trace 采样、长期存储、成本治理 |
 | [10-irreversibles.md](10-irreversibles.md) | 不可逆操作/状态/决策：dry-run、XFS/LVM、etcd、证书、CIDR、分区、命名、区域 |

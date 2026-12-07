@@ -1,0 +1,196 @@
+{
+    "TotalCount": 21,
+    "FirewallRuleSet": [
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "8443",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "derper https/derp"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "UDP",
+            "Port": "3478",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "derper stun"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "8080",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "derper http"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "21115",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "rustdesk nat test"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "21116",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "rustdesk hbbs"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "UDP",
+            "Port": "21116",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "rustdesk hbbs"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "21117",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "rustdesk hbbr relay"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "21118",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "rustdesk websocket"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "21119",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "rustdesk websocket relay"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "7000",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "frps control"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "8089",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "frps http vhost"
+        },
+        {
+            "AppType": "自定义",
+            "Protocol": "TCP",
+            "Port": "8449",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "frps https vhost"
+        },
+        {
+            "AppType": "Linux 登录 (22)",
+            "Protocol": "TCP",
+            "Port": "22",
+            "CidrBlock": "",
+            "Ipv6CidrBlock": "::/0",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "Linux SSH登录"
+        },
+        {
+            "AppType": "Windows登录优化 (3389)",
+            "Protocol": "UDP",
+            "Port": "3389",
+            "CidrBlock": "",
+            "Ipv6CidrBlock": "::/0",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "Windows远程桌面登录优化"
+        },
+        {
+            "AppType": "HTTPS (443)",
+            "Protocol": "TCP",
+            "Port": "443",
+            "CidrBlock": "",
+            "Ipv6CidrBlock": "::/0",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "Web服务HTTPS (443)，如 Apache、Nginx"
+        },
+        {
+            "AppType": "Windows登录 (3389)",
+            "Protocol": "TCP",
+            "Port": "3389",
+            "CidrBlock": "",
+            "Ipv6CidrBlock": "::/0",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "Windows远程桌面登录"
+        },
+        {
+            "AppType": "HTTP (80)",
+            "Protocol": "TCP",
+            "Port": "80",
+            "CidrBlock": "",
+            "Ipv6CidrBlock": "::/0",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "Web服务HTTP (80)，如 Apache、Nginx"
+        },
+        {
+            "AppType": "Ping (IPv6)",
+            "Protocol": "ICMPv6",
+            "Port": "ALL",
+            "CidrBlock": "",
+            "Ipv6CidrBlock": "::/0",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "通过Ping测试IPv6网络连通性 (放通ALL ICMPv6)"
+        },
+        {
+            "AppType": "Linux 登录 (22)",
+            "Protocol": "TCP",
+            "Port": "22",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "Linux SSH登录"
+        },
+        {
+            "AppType": "HTTP (80)",
+            "Protocol": "TCP",
+            "Port": "80",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "Web服务HTTP (80)，如 Apache、Nginx"
+        },
+        {
+            "AppType": "Ping",
+            "Protocol": "ICMP",
+            "Port": "ALL",
+            "CidrBlock": "0.0.0.0/0",
+            "Ipv6CidrBlock": "",
+            "Action": "ACCEPT",
+            "FirewallRuleDescription": "通过Ping测试网络连通性 (放通ALL ICMP)"
+        }
+    ],
+    "FirewallVersion": 3,
+    "RequestId": "806f3de1-04e0-4cc6-a4e7-550e475e8c70"
+}

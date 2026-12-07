@@ -1,0 +1,17 @@
+# Terraform 运行产物
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan.json
+crash.log
+override.tf
+override.tf.json
+
+# 真实环境参数与规则快照（提交 example，不提交真实值）
+terraform.tfvars
+existing-rules.json
+applied-rules.json
+new-rules.json
+
+# 注意：.terraform.lock.hcl 必须提交，不要加进这里。

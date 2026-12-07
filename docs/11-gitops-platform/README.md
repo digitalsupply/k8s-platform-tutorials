@@ -132,6 +132,16 @@ platform-gitops/
 - Application 只引用目录，不写具体资源；
 - 镜像 tag、域名、副本数等环境差异放 overlay/values，不 fork 整个目录。
 
+### 7. Terraform state 与云上资源
+
+Terraform 管 IaaS/PaaS（VPC、防火墙、DNS、LB、节点池），ArgoCD 管集群内；
+state 必须**远端 + 锁 + 加密 + 版本**，不能本地裸跑、更不能提交 Git。
+
+云上放行端口的真实坑是**整表独占资源**：配置里没写的规则会被删；
+provider 读不到的 IPv6，在 state 里等于不存在，下一次 apply 就可能被清掉。
+完整案例（Lighthouse 9 → 21 条、为什么最终没有 apply、如何设计 import 和 plan 闸门）见
+[11-terraform-state-cloud-firewall.md](11-terraform-state-cloud-firewall.md)。
+
 ## 踩坑点
 
 ### 坑 1：app-of-apps 移除 Application 不会删资源
@@ -241,6 +251,7 @@ python3 docs/11-gitops-platform/scripts/argocd_gitops_audit.py
 | [vault-eso-feasibility-2026-11-08.md](notes/vault-eso-feasibility-2026-11-08.md) | Vault + ESO 的资源核算、unseal 代价、决策矩阵、POC 清单 |
 | [platform-gitops-repo/](notes/platform-gitops-repo/) | 平台仓原始文档：ArgoCD/Grafana/监控/日志/SSO/Secrets/etcd/网络 |
 | [10-iac-evolution.md](10-iac-evolution.md) | Ansible/Terraform/GitOps 能力边界、真机验证与演进逻辑 |
+| [11-terraform-state-cloud-firewall.md](11-terraform-state-cloud-firewall.md) | 云上资源与 state 深度实战：Lighthouse 防火墙整表独占、IPv6 读不到、import/plan 闸门、为什么最终不 apply |
 | [2026-11-09-weekly-postmortem-index.md](../09-incidents-and-readiness/notes/2026-11-09-weekly-postmortem-index.md) | 7 轮改造总索引（跨分类） |
 
 ## 配套资产
@@ -255,6 +266,7 @@ python3 docs/11-gitops-platform/scripts/argocd_gitops_audit.py
 | [scripts/argocd_gitops_audit.py](scripts/argocd_gitops_audit.py) | 只读审计 App 状态、仓库/路径、automated/prune/selfHeal |
 | [scripts/gitlab-create-grafana-oauth-app.sh](scripts/gitlab-create-grafana-oauth-app.sh) | 在 GitLab 创建 Grafana OAuth Application 并直接 seal |
 | [assets/iac-evolution/](assets/iac-evolution/README.md) | Ansible 幂等/handlers/check/delegate/roles、Terraform state/plan、ArgoCD 审计证据 |
+| [assets/terraform-lighthouse-firewall/](assets/terraform-lighthouse-firewall/README.md) | Lighthouse 防火墙 Terraform 示例：dump/import/plan guard + 真实前后规则快照 |
 
 ```bash
 # 清洗一个 live 资源，生成可提交的 YAML

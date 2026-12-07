@@ -1,0 +1,65 @@
+[
+  {
+    "protocol": "TCP",
+    "port": "22",
+    "cidr_block": "::/0",
+    "action": "ACCEPT",
+    "description": "Linux SSH登录"
+  },
+  {
+    "protocol": "UDP",
+    "port": "3389",
+    "cidr_block": "::/0",
+    "action": "ACCEPT",
+    "description": "Windows远程桌面登录优化"
+  },
+  {
+    "protocol": "TCP",
+    "port": "443",
+    "cidr_block": "::/0",
+    "action": "ACCEPT",
+    "description": "Web服务HTTPS (443)，如 Apache、Nginx"
+  },
+  {
+    "protocol": "TCP",
+    "port": "3389",
+    "cidr_block": "::/0",
+    "action": "ACCEPT",
+    "description": "Windows远程桌面登录"
+  },
+  {
+    "protocol": "TCP",
+    "port": "80",
+    "cidr_block": "::/0",
+    "action": "ACCEPT",
+    "description": "Web服务HTTP (80)，如 Apache、Nginx"
+  },
+  {
+    "protocol": "ICMPV6",
+    "port": "ALL",
+    "cidr_block": "::/0",
+    "action": "ACCEPT",
+    "description": "通过Ping测试IPv6网络连通性 (放通ALL ICMPv6)"
+  },
+  {
+    "protocol": "TCP",
+    "port": "22",
+    "cidr_block": "0.0.0.0/0",
+    "action": "ACCEPT",
+    "description": "Linux SSH登录"
+  },
+  {
+    "protocol": "TCP",
+    "port": "80",
+    "cidr_block": "0.0.0.0/0",
+    "action": "ACCEPT",
+    "description": "Web服务HTTP (80)，如 Apache、Nginx"
+  },
+  {
+    "protocol": "ICMP",
+    "port": "ALL",
+    "cidr_block": "0.0.0.0/0",
+    "action": "ACCEPT",
+    "description": "通过Ping测试网络连通性 (放通ALL ICMP)"
+  }
+]

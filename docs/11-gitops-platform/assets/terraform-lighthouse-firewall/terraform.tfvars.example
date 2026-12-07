@@ -1,0 +1,4 @@
+# 复制为 terraform.tfvars 后按需修改
+region       = "ap-beijing"
+instance_id  = "lhins-xxxxxxxx"
+allowed_cidr = "0.0.0.0/0"

@@ -1,0 +1,86 @@
+[
+  {
+    "Protocol": "TCP",
+    "Port": "8443",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "derper https/derp"
+  },
+  {
+    "Protocol": "UDP",
+    "Port": "3478",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "derper stun"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "8080",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "derper http"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "21115",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "rustdesk nat test"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "21116",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "rustdesk hbbs"
+  },
+  {
+    "Protocol": "UDP",
+    "Port": "21116",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "rustdesk hbbs"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "21117",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "rustdesk hbbr relay"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "21118",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "rustdesk websocket"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "21119",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "rustdesk websocket relay"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "7000",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "frps control"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "8089",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "frps http vhost"
+  },
+  {
+    "Protocol": "TCP",
+    "Port": "8449",
+    "CidrBlock": "0.0.0.0/0",
+    "Action": "ACCEPT",
+    "FirewallRuleDescription": "frps https vhost"
+  }
+]

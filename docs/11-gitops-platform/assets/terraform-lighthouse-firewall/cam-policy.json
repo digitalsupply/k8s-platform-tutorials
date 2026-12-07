@@ -1,0 +1,18 @@
+{
+  "version": "2.0",
+  "statement": [
+    {
+      "effect": "allow",
+      "action": [
+        "lighthouse:DescribeInstances",
+        "lighthouse:DescribeFirewallRules",
+        "lighthouse:CreateFirewallRules",
+        "lighthouse:ModifyFirewallRules",
+        "lighthouse:DeleteFirewallRules",
+        "lighthouse:DescribeFirewallTemplates",
+        "lighthouse:DescribeRegions"
+      ],
+      "resource": ["*"]
+    }
+  ]
+}
