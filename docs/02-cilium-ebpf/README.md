@@ -74,6 +74,10 @@ iptables MASQUERADE 和 host 路由栈。
 
 本集群 underlay 是 `10.0.0.0/24` 二层可达，所以选 native routing，`devices=eth0`。
 
+underlay、native routing、tunnel 三者的层次关系、报文差异、`tunnelendpoint`/`tunnel-protocol`
+的误判点，以及混合模式，见
+[underlay-native-routing-tunnel解析.md](underlay-native-routing-tunnel解析.md)。
+
 ### 5. L2 Announcements 与 MetalLB 的分工
 
 - **MetalLB Controller**：继续做 LB IPAM（分配 `10.0.0.252`）；
@@ -152,6 +156,8 @@ Hubble 正常，Ingress/NodePort/VIP 全部 200。
 
 | 文档 | 内容 |
 |---|---|
+| [underlay-native-routing-tunnel解析.md](underlay-native-routing-tunnel解析.md) | underlay、native routing、tunnel(VXLAN/Geneve) 的层次、报文、误判字段与选型 |
+| [Pod互通排查-同节点与跨节点.md](Pod互通排查-同节点与跨节点.md) | 同节点 lxc/cilium_host/BPF 排查，跨节点路由/underlay/MTU/策略排查 |
 | [Pod地址-hostNetwork-cilium_host-router-health解析.md](Pod地址-hostNetwork-cilium_host-router-health解析.md) | 节点 Pod IP、hostNetwork、cilium_host router、health endpoint，以及 Pod 网络类型全景 |
 | [cilium-tutorial-basic-to-advanced-20261109.md](notes/cilium-tutorial-basic-to-advanced-20261109.md) | 从 K8s 网络基础到 Cilium 进阶的完整教程，含本集群能力矩阵 |
 | [cilium-calico-migration-analysis-20261107.md](notes/cilium-calico-migration-analysis-20261107.md) | 迁移代价、性能、可观测性收益评估（含 15–23 人天估算） |
