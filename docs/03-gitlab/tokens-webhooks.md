@@ -1,5 +1,10 @@
 # GitLab Token 与 Webhook
 
+> 本文讲 **GitLab webhook（事件回调）**：GitLab 主动 POST 到你的接收端。
+> Kubernetes 的 **admission webhook**（例如 CNPG 的 `vcluster.cnpg.io`）是另一种机制：
+> `kube-apiserver` 在写入 etcd 前调用它，和 GitLab、Ingress 无关。
+> 两者对比见 [CNPG 的 Cluster、Secret 与 admission webhook](../06-storage-ceph/notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) §4。
+
 ## 当时的情况
 
 本环境里 GitLab 同时承担：

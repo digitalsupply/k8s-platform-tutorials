@@ -120,7 +120,10 @@ CNPG 的 `Cluster` CR 不是“一个 StatefulSet 的别名”，它还会生成
 - 主/备 Service（`-rw`、`-ro`、`-r`）；
 - 每个实例的 PVC；
 - PDB、Lease、Secret、证书；
-- `ScheduledBackup` / `Backup` 对象和 WAL 归档配置。
+- 备份所需的 WAL 归档配置（`Backup` / `ScheduledBackup` 是独立 CR，不是 `Cluster` 的子对象）。
+
+> `Cluster`、11 个 Secret、admission webhook 的详细拆解见
+> [cnpg-cluster-secrets-webhooks-2026-12-08.md](notes/cnpg-cluster-secrets-webhooks-2026-12-08.md)。
 
 ### 9. 磁盘为什么会被镜像吃满
 
@@ -244,8 +247,19 @@ CNPG 曾使用浮动的 PostgreSQL tag，重新拉取就可能换版本；Ceph-C
 m01 的 `net.ipv4.conf.all.rp_filter=1` 与 Cilium 的转发路径冲突，
 CNPG webhook 请求被丢弃，表现为所有 Cluster 操作卡住、备份也一起失败。
 
-**修复**：统一节点 `rp_filter=0` 并持久化，再重启 CNPG Operator/webhook。
+**修复**：统一节点 `rp_filter=2`（loose）并持久化，再重启 CNPG Operator/webhook。
 这类“网络策略没变但 webhook 全挂”的问题，要先查内核参数，不要只查 CNPG。
+
+### 坑 14：把 `Cluster`、Secret、webhook 当成别的东西
+
+三个高频误解：
+
+1. `kubectl get cluster` 看到的是 CNPG 的 **`postgresql.cnpg.io/v1 Cluster` CRD**，不是 Kubernetes 节点集群；
+2. `pg-superuser-secret` 在 `enableSuperuserAccess: false` 时**不生效**，Operator 会把 `postgres` 密码置空；
+3. GitLab webhook 是**事件回调**，CNPG webhook 是 **kube-apiserver 的准入控制**；两者只是同名，链路、认证、失败后果都不同。
+
+**修复**：先按对象类型和 ownerReference 判断“谁管理”，再查 CR 的 `status.conditions` 和 Operator 日志；
+完整拆解见 [cnpg-cluster-secrets-webhooks-2026-12-08.md](notes/cnpg-cluster-secrets-webhooks-2026-12-08.md)。
 
 ## 修复关键
 
@@ -354,6 +368,7 @@ fstrim -av
 | [10-storage-basics.md](10-storage-basics.md) | 分区/LVM/RAID/文件系统/fstab/NFS/Ceph/云盘/CSI/SMART 基础与真机证据 |
 | [ceph-csi-upgrade-to-operator-2026-11-09.md](notes/ceph-csi-upgrade-to-operator-2026-11-09.md) | 3.16.2 → 3.17.2 → 3.18.2 → Operator 1.1.0 的分阶段升级与回滚 |
 | [cnpg-operator-how-it-works-2026-11-09.md](notes/cnpg-operator-how-it-works-2026-11-09.md) | CNPG Operator、Instance Manager、Plugin、reconcile 全过程 |
+| [cnpg-cluster-secrets-webhooks-2026-12-08.md](notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) | `Cluster` CRD、11 个 Secret 分组、GitLab webhook vs CNPG admission webhook、证书与排障 |
 | [cnpg-upgrade-postmortem-2026-11-08.md](notes/cnpg-upgrade-postmortem-2026-11-08.md) | CNPG 1.22 → 1.30.1、rp_filter、barman plugin、switchover |
 | [ceph-disk-optimization-2026-11-05.md](notes/ceph-disk-optimization-2026-11-05.md) | 镜像/Pod/GC/Harbor/Tekton/PVE discard 两轮磁盘清理 |
 | [ceph-capacity-nearfull-audit-20261124.md](notes/ceph-capacity-nearfull-audit-20261124.md) | `OSD_NEARFULL`/`POOL_NEARFULL` 告警排查：72% 占用拆解、空间占用排名、`etcd-backups` 增长根因与处理建议（2026-11-24） |

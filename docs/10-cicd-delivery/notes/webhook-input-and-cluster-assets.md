@@ -3,6 +3,11 @@
 > 主题：为什么 CI/CD 流水线的"输入信息"是 webhook，以及集群中承载 webhook 链路的各类资源。
 > 所有结论均来自本集群（10.0.0.0/16，GitLab `192.168.67.201`）实机取证，非文档转述。
 > 取证时间：2026-11-17。
+>
+> 本文只讲 **GitLab webhook（事件回调）**。Kubernetes 的 **admission webhook**
+> （例如 CNPG 的 `vcluster.cnpg.io` / `mcluster.cnpg.io`）是另一种机制：
+> 由 `kube-apiserver` 在写入 etcd 前调用，和 GitLab、Ingress 无关。
+> 两者的对比见 [CNPG 的 Cluster、Secret 与 admission webhook](../../06-storage-ceph/notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) §4。
 
 ## 一、为什么 webhook 是 CI/CD 的输入信息
 

@@ -9,6 +9,9 @@
 | `plugin-barman-cloud-0.15.1.yaml` | Barman Cloud Plugin 清单 |
 | `cnpg-1.30.1.yaml` | CNPG Operator 1.30.1 all-in-one 清单 |
 | `live/` | 从集群导出的 Cluster/ObjectStore/ScheduledBackup 实时状态（已去运行时字段） |
+| `live/cluster-summary-20261208.txt` | 2026-12-08 的 Cluster 状态、primary、conditions、证书到期时间 |
+| `live/secrets-inventory-20261208.txt` | 11 个 Secret 的名称/类型/keys/owner（**不含 Secret 值**） |
+| `live/webhook-inventory-20261208.txt` | Validating/Mutating webhook 路径、failurePolicy、Service 与 EndpointSlice |
 
 注意：
 

@@ -74,7 +74,8 @@
 | 采集 | Alloy | v1.20.0 |
 | GitOps | ArgoCD | v3.5.3 |
 | 入口 | Traefik | v3.7.17 |
-| 数据库 | CNPG operator | v0.15.1 |
+| 数据库 | CNPG operator | 1.30.1 |
+| 数据库 | Barman Cloud Plugin | v0.15.1 |
 | 存储 | Ceph-CSI RBD | v3.18.2 |
 
 ### 5. Prometheus 运行态
@@ -167,3 +168,4 @@ PVE 存储：`local-lvm` thin，PE **4 MiB**，Free PE 4096 = **16 GiB**；根�
 | 2026-11-11 | 改为"结构化 + 生成式"：数字由 `collect_current_state.py` 产出，手写部分只留拓扑/配置 | 本次审计第三轮 |
 | 2026-11-11 | Ceph ScrapeConfig 收敛到 ceph-01/02（ceph-03 无 mgr）；`ceph_*` 1090 序列 | platform-gitops + live patch |
 | 2026-11-11 | 告警规则 CNI 家族去重，规则 250 → **248**；n8n webhook 改回集群内 | platform-gitops `742e8e8` / `eca603e` |
+| 2026-12-08 | CNPG operator 版本行纠正为 **1.30.1**，并补 **Barman Cloud Plugin v0.15.1**；采集脚本改为按 Deployment 名取镜像，避免把 `barman-cloud` 当成 operator | `kubectl -n cnpg-system get deploy`；CNPG 文档核对 |

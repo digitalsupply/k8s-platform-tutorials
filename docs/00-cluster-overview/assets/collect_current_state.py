@@ -106,7 +106,8 @@ rows = [
     ["采集", "Alloy", img("logging", "ds", "alloy")],
     ["GitOps", "ArgoCD", img("argocd", "deploy", "argocd-server")],
     ["入口", "Traefik", img("traefik", "deploy", "traefik")],
-    ["数据库", "CNPG operator", tag(sh("kubectl -n cnpg-system get deploy -o jsonpath='{.items[0].spec.template.spec.containers[0].image}'"))],
+    ["数据库", "CNPG operator", img("cnpg-system", "deploy", "cnpg-controller-manager")],
+    ["数据库", "Barman Cloud Plugin", img("cnpg-system", "deploy", "barman-cloud")],
     ["存储", "Ceph-CSI RBD", tag(sh("kubectl -n ceph-csi-rbd get ds -o jsonpath='{.items[0].spec.template.spec.containers[0].image}' 2>/dev/null"))],
 ]
 sections.append(("4. 组件版本", table(rows, ["层", "组件", "版本"])))

@@ -1,0 +1,33 @@
+# CNPG Cluster pg16-ceph summary
+# collected: 2026-12-08
+
+NAME        AGE    INSTANCES   READY   STATUS                     PRIMARY
+pg16-ceph   248d   2           2       Cluster in healthy state   pg16-ceph-4
+
+phase=Cluster in healthy state
+primary=pg16-ceph-4
+targetPrimary=pg16-ceph-4
+instances=2 ready=2
+writeService=pg16-ceph-rw
+readService=pg16-ceph-r
+image=ghcr.io/cloudnative-pg/postgresql:16.15
+operator=-
+
+## conditions
+Ready=True reason=ClusterIsReady message=Cluster is Ready
+ContinuousArchiving=True reason=ContinuousArchivingSuccess message=Continuous archiving is working
+LastBackupSucceeded=True reason=LastBackupSucceeded message=Backup was successful
+Initialized=True reason=BootstrapCompleted message=Cluster has been bootstrapped
+ConsistentSystemID=True reason=Unique message=A single, unique system ID was found across reporting instances.
+
+## certificate expirations
+{
+  "pg16-ceph-ca": "2026-12-26 05:51:03 +0000 UTC",
+  "pg16-ceph-replication": "2026-12-26 05:51:03 +0000 UTC",
+  "pg16-ceph-server": "2027-02-06 09:49:54 +0000 UTC"
+}
+
+## instances
+NAME          READY   STATUS    RESTARTS      AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+pg16-ceph-3   2/2     Running   1 (17d ago)   19d   10.244.3.127   worker01   <none>           <none>
+pg16-ceph-4   2/2     Running   1 (17d ago)   18d   10.244.4.26    worker02   <none>           <none>

@@ -1,0 +1,21 @@
+# CNPG admission webhook inventory
+# collected: 2026-12-08
+
+## service
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE    SELECTOR
+cnpg-webhook-service   ClusterIP   10.108.43.21   <none>        443/TCP   249d   app.kubernetes.io/name=cloudnative-pg
+NAME                         ADDRESSTYPE   PORTS   ENDPOINTS     AGE
+cnpg-webhook-service-cjzct   IPv4          9443    10.244.5.17   249d
+
+## validating
+vbackup.cnpg.io	cnpg-system/cnpg-webhook-service:443/validate-postgresql-cnpg-io-v1-backup	Fail	10s	postgresql.cnpg.io/v1/backups ops=CREATE,UPDATE
+vcluster.cnpg.io	cnpg-system/cnpg-webhook-service:443/validate-postgresql-cnpg-io-v1-cluster	Fail	10s	postgresql.cnpg.io/v1/clusters ops=CREATE,UPDATE
+vdatabase.cnpg.io	cnpg-system/cnpg-webhook-service:443/validate-postgresql-cnpg-io-v1-database	Fail	10s	postgresql.cnpg.io/v1/databases ops=CREATE,UPDATE
+vpooler.cnpg.io	cnpg-system/cnpg-webhook-service:443/validate-postgresql-cnpg-io-v1-pooler	Fail	10s	postgresql.cnpg.io/v1/poolers ops=CREATE,UPDATE
+vscheduledbackup.cnpg.io	cnpg-system/cnpg-webhook-service:443/validate-postgresql-cnpg-io-v1-scheduledbackup	Fail	10s	postgresql.cnpg.io/v1/scheduledbackups ops=CREATE,UPDATE
+
+## mutating
+mbackup.cnpg.io	cnpg-system/cnpg-webhook-service:443/mutate-postgresql-cnpg-io-v1-backup	Fail	10s	postgresql.cnpg.io/v1/backups ops=CREATE,UPDATE
+mcluster.cnpg.io	cnpg-system/cnpg-webhook-service:443/mutate-postgresql-cnpg-io-v1-cluster	Fail	10s	postgresql.cnpg.io/v1/clusters ops=CREATE,UPDATE
+mdatabase.cnpg.io	cnpg-system/cnpg-webhook-service:443/mutate-postgresql-cnpg-io-v1-database	Fail	10s	postgresql.cnpg.io/v1/databases ops=CREATE,UPDATE
+mscheduledbackup.cnpg.io	cnpg-system/cnpg-webhook-service:443/mutate-postgresql-cnpg-io-v1-scheduledbackup	Fail	10s	postgresql.cnpg.io/v1/scheduledbackups ops=CREATE,UPDATE

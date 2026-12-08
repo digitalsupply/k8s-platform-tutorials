@@ -9,6 +9,9 @@
 - **GitOps**：ArgoCD Application + `platform-gitops` 仓库中的 raw manifests
 
 > **2026-11-10 更新**：`pg-secret`、`pg-superuser-secret`、`pg-backup-s3-creds` 已用 SealedSecret 纳入 GitOps；2026-11-10 02:00 的 daily full 备份已成功。
+>
+> **2026-12-08 复核**：`pg16-ceph` 当前 primary 为 `pg16-ceph-4`，2/2 healthy；`Cluster`、11 个 Secret 与 admission webhook 的独立拆解见
+> [cnpg-cluster-secrets-webhooks-2026-12-08.md](cnpg-cluster-secrets-webhooks-2026-12-08.md)。
 
 ---
 
@@ -340,6 +343,10 @@ service/cnpg-webhook-service  ->  :9443
 
 - **Defaulting**：给 Cluster/Backup 补默认字段（如 `enablePDB`、`probes`、`replicationSlots` 等）
 - **Validation**：校验不可变字段、非法配置、备份参数等
+
+> webhook 的 5 个 Validating / 4 个 Mutating 规则、Service→EndpointSlice 链路、
+> `failurePolicy=Fail` 的影响，以及与 GitLab webhook 的区别，见
+> [cnpg-cluster-secrets-webhooks-2026-12-08.md](cnpg-cluster-secrets-webhooks-2026-12-08.md) §4。
 
 Operator 日志里可以看到：
 
