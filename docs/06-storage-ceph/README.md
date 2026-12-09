@@ -355,6 +355,13 @@ fstrim -av
 
 | 文档 | 内容 |
 |---|---|
+| [30-storage-pv-lifecycle.md](30-storage-pv-lifecycle.md) | **存储基础**：SC/PV/PVC 关系、reclaimPolicy 运维语义、Released 产生链路、清理五步法（集成 pv-audit + pv-cleanup） |
+| [31-ceph-cluster-ops.md](31-ceph-cluster-ops.md) | **Ceph 集群运维**：容量告警排查范式、磁盘优化方法论、健康巡检（集成 capacity audit + 压力复盘 + 磁盘优化） |
+| [32-ceph-csi-operator.md](32-ceph-csi-operator.md) | **CSI 与 Operator**：Operator 通用模型、分阶段升级实战、CSI 排障路径（集成 csi 升级 + operator 原理 + 重启分析） |
+| [33-cnpg-architecture.md](33-cnpg-architecture.md) | **CNPG 架构与连接**：三层结构、11 个 Secret 分组、连接三条路径实测、webhook 区别（集成 operator 原理 + secrets/webhooks + 连接认证） |
+| [34-pg-backup-system.md](34-pg-backup-system.md) | **备份体系**：barman-cloud 三 CR 两流架构、PITR 闭环、零备份教训链（集成 barman 体系 + 建设报告） |
+| [35-pg-daily-ops.md](35-pg-daily-ops.md) | **PG 日常运维**：角色模型、密码轮换三步、巡检 cookbook 实测 SQL（集成巡检 cookbook + 角色管理 + 事故复盘索引） |
+| [36-object-storage-sso.md](36-object-storage-sso.md) | **对象存储与 SSO**：RGW vs MinIO 排查、节点客户端、Dashboard SAML 桥（集成 minio 分析 + s3 客户端 + Keycloak SSO） |
 | [ceph-audit/](notes/ceph-audit/) | Ceph 主机硬件、服务、非 Ceph 进程、清理记录 |
 | [ceph-csi-restart-analysis.md](notes/ceph-csi-restart-analysis.md) | nodeplugin 累计重启 69 次的根因与修复 |
 | [ceph-rbd-released-pv-audit-20261005.md](notes/ceph-rbd-released-pv-audit-20261005.md) | 9 个 RBD Released PV + 2 个僵尸镜像的逐项审计 |
