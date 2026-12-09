@@ -366,6 +366,7 @@ fstrim -av
 | [compassio-pg-redis-ops-plan.md](notes/compassio-pg-redis-ops-plan.md) | PostgreSQL/Redis 运维、主库故障切换、RTO/RPO |
 | [ceph-csi-operator-how-it-works-2026-11-09.md](notes/ceph-csi-operator-how-it-works-2026-11-09.md) | 以 Ceph-CSI 为例讲 Operator/CRD/reconcile、RBAC、leader election |
 | [10-storage-basics.md](10-storage-basics.md) | 分区/LVM/RAID/文件系统/fstab/NFS/Ceph/云盘/CSI/SMART 基础与真机证据 |
+| [sc-pv-pvc-relationship-2026-12-09.md](notes/sc-pv-pvc-relationship-2026-12-09.md) | SC/PV/PVC 字段关系、动态 vs 静态供给、`claimRef` 由谁填、reclaimPolicy，用 `pg16-ceph-3` 真实对象走一遍 |
 | [ceph-csi-upgrade-to-operator-2026-11-09.md](notes/ceph-csi-upgrade-to-operator-2026-11-09.md) | 3.16.2 → 3.17.2 → 3.18.2 → Operator 1.1.0 的分阶段升级与回滚 |
 | [cnpg-operator-how-it-works-2026-11-09.md](notes/cnpg-operator-how-it-works-2026-11-09.md) | CNPG Operator、Instance Manager、Plugin、reconcile 全过程 |
 | [cnpg-cluster-secrets-webhooks-2026-12-08.md](notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) | `Cluster` CRD、11 个 Secret 分组、GitLab webhook vs CNPG admission webhook、证书与排障 |

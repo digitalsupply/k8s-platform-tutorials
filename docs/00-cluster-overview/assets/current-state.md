@@ -1,7 +1,7 @@
 # 当前状态：唯一数字源
 
 > **采集方式**：`python3 docs/00-cluster-overview/assets/collect_current_state.py`（只读 kubectl）
-> **采集时间**：2026-11-11 23:5x CST，集群 v1.35.9
+> **采集时间**：2026-12-09 CST，集群 v1.35.9（2026-12-08 补 Barman Cloud Plugin 行并重采）
 > **性质**：快照。集群会继续变化，本文随时可能落后于现实；落后时**以重跑脚本的输出为准**。
 
 ## 0. 这一页的规矩（读之前先看）
@@ -24,7 +24,7 @@
 
 | 组件 | 版本 |
 |---|---|
-| Kubernetes | server v1.35.9 / client v1.35.9 |
+| Kubernetes | server v1.35.9 / client v1.35.0 |
 
 ### 2. 节点与容量
 
@@ -32,30 +32,30 @@
 |---|---|---|---|---|---|
 | m01 | control-plane | v1.35.9 | 2.3.2 | Rocky 9.6 | 4C / 5.5Gi (allocatable 4023428Ki) |
 | master01 | control-plane | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 4C / 5.8Gi (allocatable 4810024Ki) |
-| master02 | control-plane | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 4C / 3.8Gi (allocatable 3116336Ki) |
-| worker01 | worker | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 6C / 9.7Gi (allocatable 8401696Ki) |
-| worker02 | worker | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 6C / 9.7Gi (allocatable 8401692Ki) |
+| master02 | control-plane | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 4C / 3.8Gi (allocatable 3116348Ki) |
+| worker01 | worker | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 6C / 8.1Gi (allocatable 6688544Ki) |
+| worker02 | worker | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 6C / 9.7Gi (allocatable 8401700Ki) |
 | worker03 | worker | v1.35.9 | 2.3.2 | Ubuntu 22.04.5 | 4C / 7.8Gi (allocatable 6350120Ki) |
 
 ### 3. 对象计数
 
 | 对象 | 数量 |
 |---|---|
-| namespaces | 29 |
-| pods | 138 |
-| deployments | 74 |
+| namespaces | 31 |
+| pods | 182 |
+| deployments | 77 |
 | statefulsets | 12 |
 | daemonsets | 7 |
-| services | 107 |
+| services | 111 |
 | cronjobs | 1 |
-| PVC | 17 |
-| PV | 17 |
+| PVC | 32 |
+| PV | 32 |
 | StorageClass | 2 |
-| ServiceMonitor | 26 |
-| PodMonitor | 16 |
-| PrometheusRule | 43 |
-| IngressRoute | 19 |
-| ArgoCD Application | 31 |
+| ServiceMonitor | 27 |
+| PodMonitor | 17 |
+| PrometheusRule | 45 |
+| IngressRoute | 22 |
+| ArgoCD Application | 44 |
 
 ### 4. 组件版本
 
@@ -82,21 +82,21 @@
 
 | 指标 | 值 |
 |---|---|
-| alerting rules | 51 组 / 248 条 |
+| alerting rules | 59 组 / 267 条 |
 | recording rules | 16 组 / 94 条 |
 | 规则求值错误 | 0 |
-| target | 115 个，up 115 |
+| target | 117 个，up 117 |
 | retention.time | 15d |
 | retention.size | 25GiB |
-| firing | InfoInhibitor, Watchdog |
+| firing | EtcdBackupStale, InfoInhibitor, KubeProxyDown, NodeHighMemory, Watchdog |
 
 ### 6. 存储
 
 | 项 | 值 |
 |---|---|
 | StorageClass | ceph-rbd-sc, nfs-sc |
-| PV 总数 / 非 Bound | 17 / 0 |
-| PVC 总数 / 非 Bound | 17 / 0 |
+| PV 总数 / 非 Bound | 32 / 0 |
+| PVC 总数 / 非 Bound | 32 / 0 |
 | 默认 SC 回收策略 | ceph-rbd-sc = Retain（删除后需手工清 RBD 镜像） |
 
 ### 7. 入口
@@ -168,4 +168,5 @@ PVE 存储：`local-lvm` thin，PE **4 MiB**，Free PE 4096 = **16 GiB**；根�
 | 2026-11-11 | 改为"结构化 + 生成式"：数字由 `collect_current_state.py` 产出，手写部分只留拓扑/配置 | 本次审计第三轮 |
 | 2026-11-11 | Ceph ScrapeConfig 收敛到 ceph-01/02（ceph-03 无 mgr）；`ceph_*` 1090 序列 | platform-gitops + live patch |
 | 2026-11-11 | 告警规则 CNI 家族去重，规则 250 → **248**；n8n webhook 改回集群内 | platform-gitops `742e8e8` / `eca603e` |
+| 2026-12-09 | 全量重采：namespaces 29→31、pods 138→182、deployments 74→77、PV/PVC 17→32、Application 31→44；SC/PV/PVC 关系文档配套更新 | `collect_current_state.py` 现场重跑 |
 | 2026-12-08 | CNPG operator 版本行纠正为 **1.30.1**，并补 **Barman Cloud Plugin v0.15.1**；采集脚本改为按 Deployment 名取镜像，避免把 `barman-cloud` 当成 operator | `kubectl -n cnpg-system get deploy`；CNPG 文档核对 |

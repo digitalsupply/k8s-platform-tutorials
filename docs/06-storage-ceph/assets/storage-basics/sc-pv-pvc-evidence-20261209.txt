@@ -1,0 +1,103 @@
+# SC / PV / PVC 关系实测证据（2026-12-09，只读采集）
+
+## 1. StorageClass 清单
+
+NAME          PROVISIONER        RECLAIM   BINDING     EXPANSION
+ceph-rbd-sc   rbd.csi.ceph.com   Retain    Immediate   true
+nfs-sc        example.com/nfs    Delete    Immediate   <none>
+
+## 2. ceph-rbd-sc 配方
+
+{
+  "provisioner": "rbd.csi.ceph.com",
+  "reclaimPolicy": "Retain",
+  "volumeBindingMode": "Immediate",
+  "allowVolumeExpansion": true,
+  "mountOptions": [
+    "discard"
+  ],
+  "parameters": {
+    "clusterID": "594e535e-d82c-11f0-afa7-bc24112b746f",
+    "csi.storage.k8s.io/node-stage-secret-name": "csi-rbd-secret",
+    "csi.storage.k8s.io/node-stage-secret-namespace": "ceph-csi-rbd",
+    "csi.storage.k8s.io/provisioner-secret-name": "csi-rbd-secret",
+    "csi.storage.k8s.io/provisioner-secret-namespace": "ceph-csi-rbd",
+    "imageFeatures": "layering",
+    "pool": "k8s-rbd"
+  }
+}
+
+## 3. nfs-sc 配方
+
+{
+  "provisioner": "example.com/nfs",
+  "reclaimPolicy": "Delete",
+  "volumeBindingMode": "Immediate",
+  "parameters": {
+    "archiveOnDelete": "false"
+  }
+}
+
+## 4. PVC 例子：cnpg-system/pg16-ceph-3
+
+{
+  "name": "pg16-ceph-3",
+  "sc": "ceph-rbd-sc",
+  "size": "10Gi",
+  "modes": [
+    "ReadWriteOnce"
+  ],
+  "phase": "Bound",
+  "volumeName": "pvc-312f456c-85da-4c85-b6a4-3aa2a682900a"
+}
+
+## 5. 对应 PV：pvc-312f456c-85da-4c85-b6a4-3aa2a682900a
+
+{
+  "name": "pvc-312f456c-85da-4c85-b6a4-3aa2a682900a",
+  "phase": "Bound",
+  "sc": "ceph-rbd-sc",
+  "claimRef": {
+    "apiVersion": "v1",
+    "kind": "PersistentVolumeClaim",
+    "name": "pg16-ceph-3",
+    "namespace": "cnpg-system",
+    "resourceVersion": "6497874",
+    "uid": "312f456c-85da-4c85-b6a4-3aa2a682900a"
+  },
+  "imageName": "csi-vol-0a6cc9fb-1001-41bd-bf9c-f8f206b8c13e",
+  "pool": "k8s-rbd"
+}
+
+## 6. NFS PV 例子：pvc-04a6d4d8-6728-4066-85e4-01c5ab152d86（证明 nfs-sc 也是动态供给）
+
+{
+  "name": "pvc-04a6d4d8-6728-4066-85e4-01c5ab152d86",
+  "provisionedBy": "example.com/nfs",
+  "phase": "Bound",
+  "claimRef": {
+    "apiVersion": "v1",
+    "kind": "PersistentVolumeClaim",
+    "name": "pvc-7e6a40b078",
+    "namespace": "cicd",
+    "resourceVersion": "66361506",
+    "uid": "04a6d4d8-6728-4066-85e4-01c5ab152d86"
+  },
+  "nfs": {
+    "path": "/data/nfs/cicd-pvc-7e6a40b078-pvc-04a6d4d8-6728-4066-85e4-01c5ab152d86",
+    "server": "10.0.0.1"
+  }
+}
+
+## 7. nfs provisioner 部署
+
+registry.k8s.io/sig-storage/nfs-subdir-external-provisioner:v4.0.2
+
+## 8. PV reclaim 策略分布（kubectl get pv --no-headers 第 4 列）
+
+     18 Delete
+     14 Retain
+
+## 9. PV phase 分布（当前 Released 卷已清理，见 06 章坑 1）
+
+     32 Bound

@@ -13,6 +13,7 @@
 | `nfs.txt` | NFS PV spec、worker03 NFSv4.2 挂载参数 |
 | `ceph-status.txt` | `ceph -s`、`ceph pg stat`、`ceph osd tree`、`ceph df detail` |
 | `csi-pv-pvc.txt` | StorageClass、PV/PVC accessModes、CSIDriver |
+| `sc-pv-pvc-evidence-20261209.txt` | SC/PV/PVC 关系实测：两个 SC 配方、`pg16-ceph-3` 的 PVC→PV→RBD image 链、NFS PV 的 provisioned-by 注解、reclaim/phase 分布 |
 | `dmesg-medium-errors.txt` | 所有主机 medium/I/O error 扫描（当前为空） |
 
 ## 关键结论
