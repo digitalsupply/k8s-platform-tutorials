@@ -9,7 +9,8 @@
 
 ```text
 事故复盘（事件排查/下线记录）   guides/01
-   └─ 三个不可逆                guides/02
+   ├─ 三个不可逆                guides/02
+   └─ 混沌工程与故障演练        guides/03
 ```
 
 ## guides 教程索引
@@ -18,6 +19,7 @@
 |---|---|---|
 | [01-incident-postmortems.md](guides/01-incident-postmortems.md) | Headlamp 6 警告事件排查方法论、周报复盘索引、组件下线纪律 | headlamp 事故、周报索引、knative/tekton-demo/root 清理三记录 |
 | [02-three-irreversibles.md](guides/02-three-irreversibles.md) | 不可逆操作/状态/决策三类识别与防护 | 10-three-irreversibles（根目录文档）+ assets 实测 |
+| [03-chaos-engineering.md](guides/03-chaos-engineering.md) | 混沌工程四原则、演练方法论、恢复能力验证基线 | 混沌平台集群内无（如实）；被动混沌经验为实测 |
 
 ## 真实集群概览（2026-12-09）
 

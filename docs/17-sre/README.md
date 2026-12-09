@@ -5,11 +5,19 @@
 
 ---
 
+## 本章知识地图
+
+```text
+SLO 与事故管理        guides/01
+   └─ SLO 实施/Toil/容量 guides/02
+```
+
 ## guides 索引
 
 | guide | 主题 | 覆盖资料 |
 |---|---|---|
 | [01-slo-incident-management.md](guides/01-slo-incident-management.md) | 错误预算、用户症状告警、事故闭环、健康检查流量教训 | 10-slo-incident-alerting（根目录文档）+ assets 实测 |
+| [02-slo-oncall-toil-capacity.md](guides/02-slo-oncall-toil-capacity.md) | SLO 实施落地、On-call 替代（响应 SLA）、可靠性测试、Toil 清单、容量管理 | 实践层未体系化（如实）；Toil/容量盘点为实测 |
 
 ## 真实集群概览（2026-12-09）
 

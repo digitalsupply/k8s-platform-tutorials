@@ -10,7 +10,8 @@
 ```text
 升级全程（盘点→五线执行→1.35）   guides/01
    ├─ 核心对象观测（Pod/Service/CNI） guides/02
-   └─ 集群运维（巡检/扩缩容/节点改造） guides/03
+   ├─ 集群运维（巡检/扩缩容/节点改造） guides/03
+   └─ 容量规划与弹性伸缩     guides/04
 ```
 
 ## guides 教程索引
@@ -20,6 +21,7 @@
 | [01-k8s-upgrade-journey.md](guides/01-k8s-upgrade-journey.md) | 1.29→1.35 升级方法论、五线执行实录、1.35 新特性 | 根目录 01~09 升级系列（历史执行文档，已纳入 git）+ notes/Kubernetes-1.35-详解 + ansible 分析 |
 | [02-k8s-core-concepts.md](guides/02-k8s-core-concepts.md) | Pod 生命周期、ClusterIP/Headless、Cilium 数据面观测 | k3s-pod 系列观测实验 + 10-k8s-core-evidence |
 | [03-k8s-operations.md](guides/03-k8s-operations.md) | 巡检三问、HPA vs VPA 决策、CPU v3 改造、负载均衡方案 | 集群巡检审计、1.35 合规审计、compassio 扩缩容、cpu-v3、pod-load-balancing、default-ns 来源 |
+| [04-capacity-scaling.md](guides/04-capacity-scaling.md) | 容量规划方法论、Cluster Autoscaler/KEDA 概念与重要性分析 | Autoscaler/KEDA 集群内无（如实）；compassio HPA 实测 |
 
 ## 真实集群概览（2026-12-09 实测）
 

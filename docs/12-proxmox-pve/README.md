@@ -10,7 +10,8 @@
 ```text
 PVE 存储布局            guides/01
    ├─ 批量 VM 部署       guides/02
-   └─ KVM/virtio 基础    guides/03
+   ├─ KVM/virtio 基础    guides/03
+   └─ Packer/生命周期    guides/04
 根目录 10-kvm 教程 + iac/（IaC 六篇）+ labs/
 ```
 
@@ -21,6 +22,7 @@ PVE 存储布局            guides/01
 | [01-pve-storage-layout.md](guides/01-pve-storage-layout.md) | VG/LVM-thin 四层栈、VM 磁盘块设备位置、容量甜点 | pve-vg-thinpool、pve-vm-disk-location、pve-lvm-storage-guide |
 | [02-batch-vm-deploy.md](guides/02-batch-vm-deploy.md) | Terraform+cloud-init+Ansible 三层批量链路、金镜像方法论 | openeuler-batch-deploy、vm-110-115-archive、xceuler-readme、iac/ |
 | [03-kvm-virtio-fundamentals.md](guides/03-kvm-virtio-fundamentals.md) | KVM/QEMU 分工、virtio、引导链与 cloud-init | 10-kvm-qemu-virtio-cloud-boot（根目录文档） |
+| [04-packer-infra-lifecycle.md](guides/04-packer-infra-lifecycle.md) | Packer 金镜像概念、基础设施生命周期四段（构建/部署/配置/退役） | Packer 集群内无（如实）；生命周期更新段最弱为实测 |
 
 ## 真实集群概览（2026-12-09 实测）
 

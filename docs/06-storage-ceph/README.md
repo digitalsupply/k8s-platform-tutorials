@@ -18,6 +18,7 @@
                        └─ 日常运维（巡检/角色）  guides/07
 36 对象存储与 SSO（RGW + SAML 桥）             guides/08
 案例：CSI 镜像拉取事故                          guides/09
+灾备与 DR 演练                                guides/10
 ```
 
 ## 学习路线
@@ -42,6 +43,7 @@
 | [07-pg-daily-ops.md](guides/07-pg-daily-ops.md) | 巡检五连 SQL、角色模型、密码轮换三步 | pg-daily-inspection-cookbook、pg-roles-passwords-management、compassio-pg-redis-ops-plan、pg-s3-incident-report、cnpg-upgrade-postmortem |
 | [08-object-storage-sso.md](guides/08-object-storage-sso.md) | RGW vs MinIO、节点客户端、Dashboard SAML 桥 | minio-vs-ceph-rgw-analysis、ceph-s3-rbd-client-setup、keycloak-gitlab-ceph-saml-sso |
 | [09-ceph-csi-image-pull-failure.md](guides/09-ceph-csi-image-pull-failure.md) | 案例：csi 镜像拉取失败致 PG Pod 卡 Init | —（章根事故篇迁入） |
+| [10-velero-disaster-recovery.md](guides/10-velero-disaster-recovery.md) | Velero（概念，集群无）、灾备三层基线、DR 演练矩阵 | 灾备基线实测（etcd/CNPG/GitOps）；Velero 集群内无（如实） |
 
 ## 真实集群实践概览
 

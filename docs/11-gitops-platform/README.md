@@ -10,7 +10,8 @@
 ```text
 GitOps 覆盖与生产化       guides/01
    ├─ Secret 管理         guides/02
-   └─ IaC 演进            guides/03
+   ├─ IaC 演进            guides/03
+   └─ Policy as Code/多集群 guides/04
 ```
 
 ## guides 教程索引
@@ -20,6 +21,7 @@ GitOps 覆盖与生产化       guides/01
 | [01-gitops-coverage.md](guides/01-gitops-coverage.md) | GitOps 三不变量、覆盖审计、P0 执行、平台仓库结构 | gitops-coverage、p0-execution-log、platform-gitops-repo |
 | [02-secret-management.md](guides/02-secret-management.md) | Secret 方案谱系、Sealed Secrets 迁移实录、Vault/ESO 决策 | sealed-secrets-openwebui、vault-eso-feasibility |
 | [03-iac-evolution.md](guides/03-iac-evolution.md) | 雪花→Ansible→Terraform→GitOps 演进、state 与漂移治理 | 10-iac-evolution、11-terraform-state-cloud-firewall（根目录文档） |
+| [04-policy-as-code-multicluster.md](guides/04-policy-as-code-multicluster.md) | Policy as Code（Kyverno/Gatekeeper 概念）、多集群 GitOps、平台自举 | 策略引擎集群内无（如实）；bootstrap Application 缺失为实测缺口 |
 
 ## 真实集群概览（2026-12-09）
 

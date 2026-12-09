@@ -12,7 +12,8 @@
    ├─ 监控栈运维（存储迁移） guides/02
    ├─ 日志 Loki            guides/03
    ├─ 链路 Tempo           guides/04
-   └─ 告警治理             guides/05
+   ├─ 告警治理             guides/05
+   └─ 可观测性扩展（OTel）   guides/06
 ```
 
 ## guides 教程索引
@@ -24,6 +25,7 @@
 | [03-logging-loki.md](guides/03-logging-loki.md) | Loki 架构、chunks-cache OOM 修复、标签治理 | logging-components、loki 三篇、node-exporter、drilldown-fix |
 | [04-traces-tempo.md](guides/04-traces-tempo.md) | Trace 传播、Tempo 冷热分层、Grafana 空数据排障、tempo3 退役 | trace-context-propagation、grafana-traces-empty、tempo3 五篇 |
 | [05-alerting-governance.md](guides/05-alerting-governance.md) | 覆盖审计、有效性分析、修复执行、死规则清理 | alerting 三篇、coverage-gap、alerts-analysis、DEAD-RULES/MCRUN 根目录文档 |
+| [06-observability-extensions.md](guides/06-observability-extensions.md) | OTel（集群已落地实测）、Blackbox/Profiling/长期存储（概念+重要性分析） | OTel collector 实测；其余集群内无（如实） |
 
 ## 真实集群概览（2026-12-09）
 

@@ -9,7 +9,8 @@
 
 ```text
 CI/CD→GitOps 架构与落地    guides/01
-   └─ OpenWebUI 案例        guides/02
+   ├─ OpenWebUI 案例        guides/02
+   └─ 渐进式交付/DORA       guides/03
 ```
 
 ## guides 教程索引
@@ -18,6 +19,7 @@ CI/CD→GitOps 架构与落地    guides/01
 |---|---|---|
 | [01-cicd-gitops-architecture.md](guides/01-cicd-gitops-architecture.md) | 目标链路、webhook 直连四改、Tekton Operator 迁移、发布产物与保留 | ci-cd-architecture、operations-manual、pipeline-e2e、webhook 两篇、tekton 三篇、10-pipeline-release-artifacts |
 | [02-openwebui-cicd-case.md](guides/02-openwebui-cicd-case.md) | 应用级 CI/CD+GitOps 标准形态、runbook、BuildKit 排障 | openwebui 两篇、buildkit-troubleshooting |
+| [03-progressive-delivery-dora.md](guides/03-progressive-delivery-dora.md) | 金丝雀/蓝绿、DORA 四指标、质量门禁 | Rollouts/Flagger 集群内无（如实）；DORA 从现有数据起步 |
 
 ## 真实集群概览（2026-12-09）
 

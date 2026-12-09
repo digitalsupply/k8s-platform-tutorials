@@ -9,7 +9,8 @@
 
 ```text
 安全八域（10-linux-k8s-security）   guides/01
-   └─ RBAC 专项审计（11~14）        guides/01 §2
+   ├─ RBAC 专项审计（11~14）        guides/01 §2
+   └─ 供应链安全（SBOM/Cosign/SLSA） guides/02
 ```
 
 ## guides 索引
@@ -17,6 +18,7 @@
 | guide | 主题 | 覆盖资料 |
 |---|---|---|
 | [01-security-overview.md](guides/01-security-overview.md) | 八域检查项、RBAC 审计方法、巡检命令 | 10~14 五篇编号文档 + assets/evidence |
+| [02-supply-chain-security.md](guides/02-supply-chain-security.md) | SBOM/Cosign/SLSA/Kyverno/Falco 概念与落地顺序 | Harbor Trivy 实测（B 级）；签名/Kyverno/Falco 集群内无（如实） |
 
 ## 真实集群概览（2026-12-09）
 

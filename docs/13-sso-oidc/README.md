@@ -9,6 +9,7 @@
 
 ```text
 SSO 集成全景与权限治理   guides/01
+工作负载身份（SPIFFE）       guides/02
 notes/ 20 篇编号笔记（01~19）：理论→接入→治理的完整序列
 scripts/（Keycloak admin 工具）
 ```
@@ -18,6 +19,7 @@ scripts/（Keycloak admin 工具）
 | guide | 主题 | 覆盖资料 |
 |---|---|---|
 | [01-sso-integration-overview.md](guides/01-sso-integration-overview.md) | 认证授权理论、本集群 SSO 拓扑、应用接入索引、多用户权限治理、token 治理 | notes 20 篇集成索引（01~19） |
+| [02-spiffe-workload-identity.md](guides/02-spiffe-workload-identity.md) | 工作负载身份（SPIFFE/SPIRE 概念）、服务间 mTLS、与 OIDC 用户身份分层 | SPIRE 集群内无（如实）；落地顺序建议 |
 
 ## 笔记序列（notes/ 20 篇，按序学习）
 
