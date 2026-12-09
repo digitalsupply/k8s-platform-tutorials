@@ -40,5 +40,5 @@ CI/CD→GitOps 架构与落地    guides/01
 ## 资产、脚本与原始资料
 
 - **资产**：`assets/openwebui/`、`assets/pipeline-release/`（流水线产物证据）
-- **脚本**：`scripts/cleanup_checklist.md`（清理清单）
+- **脚本**：见 09 章 `scripts/cleanup_checklist.md`（清理清单）
 - **原始资料**：`notes/` 12 篇全保留；根目录 `10-pipeline-release-artifacts.md`
