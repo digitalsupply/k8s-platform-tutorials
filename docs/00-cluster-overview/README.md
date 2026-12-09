@@ -46,4 +46,4 @@
 
 - **资产**：`assets/current-state.md`（唯一数字源）、`collect_current_state.py`（只读采集）、`current-state-raw-20261110.md`（历史 dump）、root-workspace-inventory、cnpg/ceph 证据目录
 - **脚本**：`collect_current_state.py`（重采入口）
-- **原始资料**：`notes/` 7 篇全部保留（拓扑真相、etcd 恢复 627 行、生产化审计 691 行、滚动更新审计、集群诊断、版本对照、k8s-cluster-report 历史快照）；重构规划与报告见 `notes/documentation-refactor-plan.md`（待补）
+- **原始资料**：`notes/` 7 篇全部保留（拓扑真相、etcd 恢复 627 行、生产化审计 691 行、滚动更新审计、集群诊断、版本对照、k8s-cluster-report 历史快照）；全仓库重构报告见 [documentation-refactor-report.md](notes/documentation-refactor-report.md)
