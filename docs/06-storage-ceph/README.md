@@ -355,6 +355,7 @@ fstrim -av
 
 | 文档 | 内容 |
 |---|---|
+| [storage-ops-compendium-2026-12-09.md](storage-ops-compendium-2026-12-09.md) | **集成入口**：存储与数据库运维全景（2026-12-09 实时核对），按运维知识分类捋顺 notes 下 24 篇实测文档的关系 + 命令速查 |
 | [ceph-audit/](notes/ceph-audit/) | Ceph 主机硬件、服务、非 Ceph 进程、清理记录 |
 | [ceph-csi-restart-analysis.md](notes/ceph-csi-restart-analysis.md) | nodeplugin 累计重启 69 次的根因与修复 |
 | [ceph-rbd-released-pv-audit-20261005.md](notes/ceph-rbd-released-pv-audit-20261005.md) | 9 个 RBD Released PV + 2 个僵尸镜像的逐项审计 |
