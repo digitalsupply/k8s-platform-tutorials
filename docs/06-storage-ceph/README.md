@@ -355,8 +355,8 @@ fstrim -av
 
 | 文档 | 内容 |
 |---|---|
-| [30-storage-pv-lifecycle.md](30-storage-pv-lifecycle.md) | **存储基础**：SC/PV/PVC 关系、reclaimPolicy 运维语义、Released 产生链路、清理五步法（集成 pv-audit + pv-cleanup） |
-| [31-ceph-cluster-ops.md](31-ceph-cluster-ops.md) | **Ceph 集群运维**：容量告警排查范式、磁盘优化方法论、健康巡检（集成 capacity audit + 压力复盘 + 磁盘优化） |
+| [30-ceph-cluster-ops.md](30-ceph-cluster-ops.md) | **Ceph 集群运维**：容量三级阈值（联网核实规范）、健康巡检、磁盘优化方法论（集成 capacity audit + 压力复盘 + 磁盘优化） |
+| [31-storage-pv-lifecycle.md](31-storage-pv-lifecycle.md) | **存储基础**：SC/PV/PVC 关系、reclaimPolicy 运维语义、Released 产生链路、清理五步法（集成 pv-audit + pv-cleanup） |
 | [32-ceph-csi-operator.md](32-ceph-csi-operator.md) | **CSI 与 Operator**：Operator 通用模型、分阶段升级实战、CSI 排障路径（集成 csi 升级 + operator 原理 + 重启分析） |
 | [33-cnpg-architecture.md](33-cnpg-architecture.md) | **CNPG 架构与连接**：三层结构、11 个 Secret 分组、连接三条路径实测、webhook 区别（集成 operator 原理 + secrets/webhooks + 连接认证） |
 | [34-pg-backup-system.md](34-pg-backup-system.md) | **备份体系**：barman-cloud 三 CR 两流架构、PITR 闭环、零备份教训链（集成 barman 体系 + 建设报告） |
