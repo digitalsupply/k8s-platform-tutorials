@@ -371,6 +371,9 @@ fstrim -av
 | [cnpg-operator-how-it-works-2026-11-09.md](notes/cnpg-operator-how-it-works-2026-11-09.md) | CNPG Operator、Instance Manager、Plugin、reconcile 全过程 |
 | [cnpg-cluster-secrets-webhooks-2026-12-08.md](notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) | `Cluster` CRD、11 个 Secret 分组、GitLab webhook vs CNPG admission webhook、证书与排障 |
 | [cnpg-barman-cloud-backup-system.md](notes/cnpg-barman-cloud-backup-system.md) | barman-cloud 插件体系：ObjectStore/ScheduledBackup/Backup CR、sidecar 注入、WAL+全量双流、备份量实测（451MB/3541 对象）、覆盖面（整实例含 compassio）与 PITR 恢复 |
+| [pg-connection-auth-guide-2026-12-09.md](notes/pg-connection-auth-guide-2026-12-09.md) | PG 连接与认证：三条实测路径（应用 TCP / 超管 socket / TCP 超管被封）、secret 与角色真实对应、`pg_hba.conf` 逐行解读、`pg-superuser-secret` 遗留陷阱 |
+| [pg-daily-inspection-cookbook-2026-12-09.md](notes/pg-daily-inspection-cookbook-2026-12-09.md) | 日常巡检 cookbook：会话分布、库/表大小、复制延迟、WAL 归档（发现 1 次失败）、锁与长事务，全部实测输出 + 巡检节奏 |
+| [pg-roles-passwords-management-2026-12-09.md](notes/pg-roles-passwords-management-2026-12-09.md) | 角色/建库/密码轮换：NOSUPERUSER 应用角色模型、socket 途径建角色、轮换三步、弱密码风险提示 |
 | [cnpg-upgrade-postmortem-2026-11-08.md](notes/cnpg-upgrade-postmortem-2026-11-08.md) | CNPG 1.22 → 1.30.1、rp_filter、barman plugin、switchover |
 | [ceph-disk-optimization-2026-11-05.md](notes/ceph-disk-optimization-2026-11-05.md) | 镜像/Pod/GC/Harbor/Tekton/PVE discard 两轮磁盘清理 |
 | [ceph-capacity-nearfull-audit-20261124.md](notes/ceph-capacity-nearfull-audit-20261124.md) | `OSD_NEARFULL`/`POOL_NEARFULL` 告警排查：72% 占用拆解、空间占用排名、`etcd-backups` 增长根因与处理建议（2026-11-24） |
