@@ -5,7 +5,7 @@
 > 的区别与联系。
 > 集群：kubeadm `v1.35.9`，3 control-plane + 3 worker，`--authorization-mode=Node,RBAC`。
 > 数据均为 `kubectl` 实测，采集时间 2026-12-04。
-> 证据：[`assets/evidence/rbac-subjects.txt`](../assets/evidence/rbac-subjects.txt)。
+> 证据：[`assets/evidence/`](assets/evidence/README.md)（RBAC 证据目录）。
 > 相关：[11 号 ServiceAccount 审计](11-serviceaccount-rbac-audit.md)、
 > [12 号 RBAC 全景分析](12-rbac-role-binding-subject-analysis.md)（Role/ClusterRole/Binding/Subject 盘点）、
 > [13 号身份与绑定对比](13-rbac-identity-binding-comparison.md)（工作负载身份 vs 访问类身份）。

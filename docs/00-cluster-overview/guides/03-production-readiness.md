@@ -45,7 +45,7 @@
 ## 5. 本集群修复进展（B 级记录）
 
 - ✅ etcd 备份：已补 `etcd-backup-daily` CronJob（assets 有 manifest）
-- ✅ CNPG 备份体系：见 [06 章 guides/06](../06-storage-ceph/guides/06-pg-backup-system.md)
+- ✅ CNPG 备份体系：见 [06 章 guides/06](../../06-storage-ceph/guides/06-pg-backup-system.md)
 - ⬜ API 审计日志 / Secret 静态加密：未做（生产化 P0 遗留）
 - ⬜ PSA/NetworkPolicy 覆盖：见 02 章 Cilium guides 的 NetworkPolicy 实践
 
