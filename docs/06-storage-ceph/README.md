@@ -369,6 +369,7 @@ fstrim -av
 | [ceph-csi-upgrade-to-operator-2026-11-09.md](notes/ceph-csi-upgrade-to-operator-2026-11-09.md) | 3.16.2 → 3.17.2 → 3.18.2 → Operator 1.1.0 的分阶段升级与回滚 |
 | [cnpg-operator-how-it-works-2026-11-09.md](notes/cnpg-operator-how-it-works-2026-11-09.md) | CNPG Operator、Instance Manager、Plugin、reconcile 全过程 |
 | [cnpg-cluster-secrets-webhooks-2026-12-08.md](notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) | `Cluster` CRD、11 个 Secret 分组、GitLab webhook vs CNPG admission webhook、证书与排障 |
+| [cnpg-barman-cloud-backup-system.md](notes/cnpg-barman-cloud-backup-system.md) | barman-cloud 插件体系：ObjectStore/ScheduledBackup/Backup CR、sidecar 注入、WAL+全量双流、备份量实测（451MB/3541 对象）、覆盖面（整实例含 compassio）与 PITR 恢复 |
 | [cnpg-upgrade-postmortem-2026-11-08.md](notes/cnpg-upgrade-postmortem-2026-11-08.md) | CNPG 1.22 → 1.30.1、rp_filter、barman plugin、switchover |
 | [ceph-disk-optimization-2026-11-05.md](notes/ceph-disk-optimization-2026-11-05.md) | 镜像/Pod/GC/Harbor/Tekton/PVE discard 两轮磁盘清理 |
 | [ceph-capacity-nearfull-audit-20261124.md](notes/ceph-capacity-nearfull-audit-20261124.md) | `OSD_NEARFULL`/`POOL_NEARFULL` 告警排查：72% 占用拆解、空间占用排名、`etcd-backups` 增长根因与处理建议（2026-11-24） |
