@@ -105,13 +105,13 @@ kubectl -n cnpg-system get secret pg16-ceph-superuser
 
 ## 6. 延伸
 
-- 备份体系 → [34-pg-backup-system.md](34-pg-backup-system.md)
-- 日常巡检与角色管理 → [35-pg-daily-ops.md](35-pg-daily-ops.md)
+- 备份体系 → [06-pg-backup-system](../guides/06-pg-backup-system.md)
+- 日常巡检与角色管理 → [07-pg-daily-ops](../guides/07-pg-daily-ops.md)
 
 ## 7. 原篇索引
 
 | 原篇 | 内容 |
 |---|---|
-| [cnpg-operator-how-it-works-2026-11-09.md](notes/cnpg-operator-how-it-works-2026-11-09.md) | Operator、Instance Manager、Plugin、reconcile 全过程（1060 行深度篇） |
-| [cnpg-cluster-secrets-webhooks-2026-12-08.md](notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) | `Cluster` CRD、11 个 Secret 分组、GitLab webhook vs admission webhook、证书与排障 |
-| [pg-connection-auth-guide-2026-12-09.md](notes/pg-connection-auth-guide-2026-12-09.md) | 连接三条路径实测矩阵、secret↔角色真实对应、pg_hba 逐行解读 |
+| [cnpg-operator-how-it-works-2026-11-09.md](../notes/cnpg-operator-how-it-works-2026-11-09.md) | Operator、Instance Manager、Plugin、reconcile 全过程（1060 行深度篇） |
+| [cnpg-cluster-secrets-webhooks-2026-12-08.md](../notes/cnpg-cluster-secrets-webhooks-2026-12-08.md) | `Cluster` CRD、11 个 Secret 分组、GitLab webhook vs admission webhook、证书与排障 |
+| [pg-connection-auth-guide-2026-12-09.md](../notes/pg-connection-auth-guide-2026-12-09.md) | 连接三条路径实测矩阵、secret↔角色真实对应、pg_hba 逐行解读 |

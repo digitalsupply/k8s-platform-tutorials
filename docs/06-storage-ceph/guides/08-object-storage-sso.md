@@ -77,7 +77,7 @@ rbd ls k8s-rbd; rbd info k8s-rbd/<镜像>; rbd du k8s-rbd/<镜像>
 s3cmd ls s3://<bucket>/
 ```
 
-**备份体系联动**：RGW 是 [34-pg-backup-system.md](34-pg-backup-system.md) 的存储后端——对象存储可用性直接决定备份成败，巡检要覆盖 RGW（`s3cmd ls` + 对象数核对）。
+**备份体系联动**：RGW 是 [06-pg-backup-system](../guides/06-pg-backup-system.md) 的存储后端——对象存储可用性直接决定备份成败，巡检要覆盖 RGW（`s3cmd ls` + 对象数核对）。
 
 **SSO 登录链排障顺序**：Dashboard 登录页 → Keycloak 认证 URL 可达 → GitLab 回调 → 断言签名证书匹配 → Dashboard 会话——按链路逐段验证。
 
@@ -85,6 +85,6 @@ s3cmd ls s3://<bucket>/
 
 | 原篇 | 内容 |
 |---|---|
-| [minio-vs-ceph-rgw-analysis.md](notes/minio-vs-ceph-rgw-analysis.md) | "MinIO 命名错误"完整排查过程、RGW 两种访问路径 |
-| [ceph-s3-rbd-client-setup-20261006.md](notes/ceph-s3-rbd-client-setup-20261006.md) | 节点装 ceph-common/s3cmd 验证 RBD 与对象存储双通道 |
-| [keycloak-gitlab-ceph-saml-sso.md](notes/keycloak-gitlab-ceph-saml-sso.md) | Keycloak 接 GitLab OIDC → Dashboard SAML 实战全流程（含踩坑） |
+| [minio-vs-ceph-rgw-analysis.md](../notes/minio-vs-ceph-rgw-analysis.md) | "MinIO 命名错误"完整排查过程、RGW 两种访问路径 |
+| [ceph-s3-rbd-client-setup-20261006.md](../notes/ceph-s3-rbd-client-setup-20261006.md) | 节点装 ceph-common/s3cmd 验证 RBD 与对象存储双通道 |
+| [keycloak-gitlab-ceph-saml-sso.md](../notes/keycloak-gitlab-ceph-saml-sso.md) | Keycloak 接 GitLab OIDC → Dashboard SAML 实战全流程（含踩坑） |

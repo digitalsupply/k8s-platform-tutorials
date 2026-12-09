@@ -8,7 +8,7 @@ thin pool 快满、VM 没开 discard、根分区被 NFS/ISO 占满、autoextend 
 > 见 [iac/README.md](iac/README.md)。
 >
 > 更完整的存储基础（分区/LVM/RAID/文件系统/fstab/NFS/CSI/SMART）见
-> [06 Storage 10-storage-basics](../06-storage-ceph/10-storage-basics.md)。
+> [06 Storage 01-storage-basics](../06-storage-ceph/guides/01-storage-basics.md)。
 
 ## 当时的情况
 

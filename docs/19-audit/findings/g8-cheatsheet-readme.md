@@ -60,7 +60,7 @@
 ### [严重度 中] 存储章 Ceph 用量 88G 与两份快照都不符，且未标时间
 - 位置: docs/15-interview-cheatsheet/04-storage.md:72
 - 原文: 「**本环境**：HEALTH_OK，6 OSD up/in，465 PG active+clean，180G 用 88G。」
-- 问题: 同环境 `current-state.md:154` 是「81 GiB used, 99 GiB / 180 GiB avail」（2026-11-10 16:03），GROUND-TRUTH.md:50 是 92 GiB（2026-11-11）。88 GiB 只出现在 `06-storage-ceph/10-storage-basics.md:268` 的更早快照里。面试速查正文没有任何采集时间，读者会把它当当前值；而这一章的定位正是"数字要能对上机器"。
+- 问题: 同环境 `current-state.md:154` 是「81 GiB used, 99 GiB / 180 GiB avail」（2026-11-10 16:03），GROUND-TRUTH.md:50 是 92 GiB（2026-11-11）。88 GiB 只出现在 `06-storage-ceph/guides/01-storage-basics.md:268` 的更早快照里。面试速查正文没有任何采集时间，读者会把它当当前值；而这一章的定位正是"数字要能对上机器"。
 - 证据/正确说法: 三个文件三个值（88 / 81 / 92），只有 88 这处既没写时间也没写命令。应统一引用 current-state 的数值并注明快照时间。
 
 ### [严重度 中] "证书轮换 ✅" 但轮换机制一次都没跑过
@@ -89,9 +89,9 @@
 
 ### [严重度 低] README 目录表把 01 描述成 k3s，但主集群是 kubeadm
 - 位置: README.md:27
-- 原文: 「| [01 Kubernetes](docs/01-kubernetes-k3s/README.md) | Pod 进程模型、k3s 概念、1.29→1.35 升级、控制面/节点/资源/稳定性核心考点 |」
+- 原文: 「| [01 Kubernetes](../../01-kubernetes-k3s/README.md) | Pod 进程模型、k3s 概念、1.29→1.35 升级、控制面/节点/资源/稳定性核心考点 |」
 - 问题: 目录名 `01-kubernetes-k3s` 与描述都指向 k3s，但本仓库实际运行的 6 节点集群是 **kubeadm** 部署（`00-cluster-overview/README.md:17`「kubeadm 部署」），1.29→1.35 逐级升级、kube-proxy IPVS→iptables、证书/etcd 备份全部发生在 kubeadm 侧；k3s 只是"三节点最小实验"（`01-kubernetes-k3s/README.md:5-8` 的两段经历，场景 A 才是 k3s）。按 README 描述找"kubeadm 升级"的读者会直接跳过这一章。
-- 证据/正确说法: `docs/01-kubernetes-k3s/README.md:6`「kubeadm 生产集群：把 6 节点集群从 v1.29.8 逐级升级到 v1.35.9」。描述应改为「Pod 进程模型（k3s 实验）+ kubeadm 集群 1.29→1.35 升级」。
+- 证据/正确说法: `../../01-kubernetes-k3s/README.md:6`「kubeadm 生产集群：把 6 节点集群从 v1.29.8 逐级升级到 v1.35.9」。描述应改为「Pod 进程模型（k3s 实验）+ kubeadm 集群 1.29→1.35 升级」。
 
 ### [严重度 低] 验证矩阵把 Traefik 的 LB IP 当 "VIP"，与 API VIP 混用
 - 位置: docs/15-interview-cheatsheet/00-verification-matrix.md:339

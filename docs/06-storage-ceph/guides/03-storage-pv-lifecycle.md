@@ -100,12 +100,12 @@ kubectl get pv -o jsonpath='{range .items[*]}{.spec.csi.volumeAttributes.imageNa
 diff /tmp/ceph.txt /tmp/pv.txt && echo "1:1 OK"
 ```
 
-**特殊规则**：PostgreSQL 孤儿卷是集群最后的额外副本——**先补备份再清理**（教训见 [34-pg-backup-system.md](34-pg-backup-system.md)）。
+**特殊规则**：PostgreSQL 孤儿卷是集群最后的额外副本——**先补备份再清理**（教训见 [06-pg-backup-system](../guides/06-pg-backup-system.md)）。
 
 ## 6. 原篇索引
 
 | 原篇 | 内容 |
 |---|---|
-| [sc-pv-pvc-relationship-2026-12-09.md](notes/sc-pv-pvc-relationship-2026-12-09.md) | 两个 SC 完整配方 dump、PVC→PV→RBD 真实链路走查、动态 vs 静态供给对照 |
-| [ceph-rbd-released-pv-audit-20261005.md](notes/ceph-rbd-released-pv-audit-20261005.md) | 11 个泄漏对象逐项安全评估、完整时间线、根因定位、PromQL |
-| [pv-cleanup-report.md](notes/pv-cleanup-report.md) | 五步清理的执行报告（10 个失效 PV，95Gi） |
+| [sc-pv-pvc-relationship-2026-12-09.md](../notes/sc-pv-pvc-relationship-2026-12-09.md) | 两个 SC 完整配方 dump、PVC→PV→RBD 真实链路走查、动态 vs 静态供给对照 |
+| [ceph-rbd-released-pv-audit-20261005.md](../notes/ceph-rbd-released-pv-audit-20261005.md) | 11 个泄漏对象逐项安全评估、完整时间线、根因定位、PromQL |
+| [pv-cleanup-report.md](../notes/pv-cleanup-report.md) | 五步清理的执行报告（10 个失效 PV，95Gi） |

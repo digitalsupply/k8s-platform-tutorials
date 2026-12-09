@@ -103,12 +103,12 @@ kubectl get pv,pvc | grep -E 'Released|Failed|Pending'
 ssh root@10.0.0.31 'rbd info k8s-rbd/<镜像>; rbd status k8s-rbd/<镜像>'
 ```
 
-**常见坑**：PV `Released` 滞留（Retain + PVC 删除）→ [31-storage-pv-lifecycle.md](31-storage-pv-lifecycle.md) §5；镜像存在但 PV 查不到 = 僵尸镜像（第二级泄漏）；mount 超时查 nodeplugin ↔ kubelet 通信。
+**常见坑**：PV `Released` 滞留（Retain + PVC 删除）→ [03-storage-pv-lifecycle](../guides/03-storage-pv-lifecycle.md) §5；镜像存在但 PV 查不到 = 僵尸镜像（第二级泄漏）；mount 超时查 nodeplugin ↔ kubelet 通信。
 
 ## 6. 原篇索引
 
 | 原篇 | 内容 |
 |---|---|
-| [ceph-csi-upgrade-to-operator-2026-11-09.md](notes/ceph-csi-upgrade-to-operator-2026-11-09.md) | 3.16.2 → 3.17.2 → 3.18.2 → Operator 1.1.0 分阶段升级与回滚（GitOps） |
-| [ceph-csi-operator-how-it-works-2026-11-09.md](notes/ceph-csi-operator-how-it-works-2026-11-09.md) | Operator/CRD/reconcile 全过程、RBAC、leader election |
-| [ceph-csi-restart-analysis.md](notes/ceph-csi-restart-analysis.md) | nodeplugin 累计重启根因与修复（历史快照：Calico 时期） |
+| [ceph-csi-upgrade-to-operator-2026-11-09.md](../notes/ceph-csi-upgrade-to-operator-2026-11-09.md) | 3.16.2 → 3.17.2 → 3.18.2 → Operator 1.1.0 分阶段升级与回滚（GitOps） |
+| [ceph-csi-operator-how-it-works-2026-11-09.md](../notes/ceph-csi-operator-how-it-works-2026-11-09.md) | Operator/CRD/reconcile 全过程、RBAC、leader election |
+| [ceph-csi-restart-analysis.md](../notes/ceph-csi-restart-analysis.md) | nodeplugin 累计重启根因与修复（历史快照：Calico 时期） |

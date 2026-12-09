@@ -65,15 +65,15 @@
 
 | guide 文件 | 来源整合 | 处理方式 |
 |---|---|---|
-| `guides/01-storage-basics.md` | 章根 `10-storage-basics.md` | **git mv** + 修复 12/14/15 章 4 处引用；内嵌历史数字改链 current-state |
-| `guides/02-ceph-cluster-ops.md` | 章根 `30-ceph-cluster-ops.md` | mv（内容已成文，本次会话产出） |
-| `guides/03-storage-pv-lifecycle.md` | 章根 `31-…` | mv |
-| `guides/04-ceph-csi-operator.md` | 章根 `32-…` | mv + 纳入 20 事故篇为 §6 案例 |
-| `guides/05-cnpg-architecture.md` | 章根 `33-…` | mv |
-| `guides/06-pg-backup-system.md` | 章根 `34-…` | mv |
-| `guides/07-pg-daily-ops.md` | 章根 `35-…` | mv |
-| `guides/08-object-storage-sso.md` | 章根 `36-…` | mv |
-| `guides/09-ceph-csi-image-pull-failure.md` | 章根 `20-…` | mv（独立案例篇，02/04 索引引用） |
+| `guides/01-storage-basics.md` | guides/01-storage-basics.md | **git mv** + 修复 12/14/15 章 4 处引用；内嵌历史数字改链 current-state |
+| `guides/02-ceph-cluster-ops.md` | guides/02-ceph-cluster-ops.md | mv（内容已成文，本次会话产出） |
+| `guides/03-storage-pv-lifecycle.md` | guides/03-… | mv |
+| `guides/04-ceph-csi-operator.md` | guides/04-… | mv + 纳入 20 事故篇为 §6 案例 |
+| `guides/05-cnpg-architecture.md` | guides/05-… | mv |
+| `guides/06-pg-backup-system.md` | guides/06-… | mv |
+| `guides/07-pg-daily-ops.md` | guides/07-… | mv |
+| `guides/08-object-storage-sso.md` | guides/08-… | mv |
+| `guides/09-ceph-csi-image-pull-failure.md` | guides/09-… | mv（独立案例篇，02/04 索引引用） |
 
 编号语义：01 基础 → 02–08 主线依赖链 → 09 案例。章根只留 README + notes/ + assets/ + scripts/ + guides/。
 
@@ -110,7 +110,7 @@
 - `20-ceph-csi-image-pull-failure.md` 事故时间点与当前 CSI 版本的关系核对
 - labs/ 不存在：scripts/ 9 个脚本（orphan-cleanup、pitr-verify、rbd-du 等）承担实验角色，guide References 段索引即可，不新建 labs
 
-## 9. 执行顺序（待确认后）
+## 9. 执行顺序（已完成 2026-12-09，结果见 documentation-refactor-report.md）
 
 Phase 3：guides/ 建目录 → git mv 9 篇 → 修 12/14/15 引用 → 20 事故篇并入 04 §6 或独立 09（推荐独立，证据完整）→ 各 guide 补 References/scripts 索引
 Phase 4：README 重定位为入口（知识地图/学习路线/索引），去除与 guides 重复的正文

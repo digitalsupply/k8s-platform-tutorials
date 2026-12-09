@@ -49,7 +49,7 @@
 
 ## 4. 推荐规范
 
-- **角色治理**：新应用一律独立角色 + 独立 secret；应用间不共享凭据；超管仅 socket 途径（[33-cnpg-architecture.md](33-cnpg-architecture.md) §4）
+- **角色治理**：新应用一律独立角色 + 独立 secret；应用间不共享凭据；超管仅 socket 途径（[05-cnpg-architecture](../guides/05-cnpg-architecture.md) §4）
 - **密码策略**：`openssl rand -hex 24` 级强度——本集群实测 `pg-secret` 存在 `app123` 级弱口令，**建议纳入轮换**
 - **扩展启用**：`pg_stat_statements` 可用未加载——慢查询分析基础，低峰期开；`max_connections` 关注增长，超 60 启用 PgBouncer
 - **死元组**：`pg_stat_user_tables.n_dead_tup` 趋势增长 → 评估 autovacuum 调参
@@ -105,8 +105,8 @@ kubectl -n compassio rollout restart deploy/compassio-backend   # 滚动期间�
 
 | 原篇 | 内容 |
 |---|---|
-| [pg-daily-inspection-cookbook-2026-12-09.md](notes/pg-daily-inspection-cookbook-2026-12-09.md) | 巡检 SQL 全部实测输出、WAL 归档失败排查（sidecar 日志法）、巡检节奏 |
-| [pg-roles-passwords-management-2026-12-09.md](notes/pg-roles-passwords-management-2026-12-09.md) | 8 角色实测属性、建角色/建库、轮换三步、弱密码风险提示 |
-| [compassio-pg-redis-ops-plan.md](notes/compassio-pg-redis-ops-plan.md) | compassio PG/Redis 运维提升方案（主库故障切换、RTO/RPO） |
-| [pg-s3-incident-report.md](notes/pg-s3-incident-report.md) | `pg16-ceph-2` 频繁重启 + tempo3 Block 落 S3 失败根因（历史） |
-| [cnpg-upgrade-postmortem-2026-11-08.md](notes/cnpg-upgrade-postmortem-2026-11-08.md) | CNPG 1.22 → 1.30.1 升级踩坑（历史快照） |
+| [pg-daily-inspection-cookbook-2026-12-09.md](../notes/pg-daily-inspection-cookbook-2026-12-09.md) | 巡检 SQL 全部实测输出、WAL 归档失败排查（sidecar 日志法）、巡检节奏 |
+| [pg-roles-passwords-management-2026-12-09.md](../notes/pg-roles-passwords-management-2026-12-09.md) | 8 角色实测属性、建角色/建库、轮换三步、弱密码风险提示 |
+| [compassio-pg-redis-ops-plan.md](../notes/compassio-pg-redis-ops-plan.md) | compassio PG/Redis 运维提升方案（主库故障切换、RTO/RPO） |
+| [pg-s3-incident-report.md](../notes/pg-s3-incident-report.md) | `pg16-ceph-2` 频繁重启 + tempo3 Block 落 S3 失败根因（历史） |
+| [cnpg-upgrade-postmortem-2026-11-08.md](../notes/cnpg-upgrade-postmortem-2026-11-08.md) | CNPG 1.22 → 1.30.1 升级踩坑（历史快照） |

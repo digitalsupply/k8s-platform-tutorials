@@ -122,5 +122,5 @@ EOF
 
 | 原篇 | 内容 |
 |---|---|
-| [cnpg-barman-cloud-backup-system.md](notes/cnpg-barman-cloud-backup-system.md) | barman-cloud 插件体系、三个 CR、sidecar 注入实测、备份量与覆盖面、PITR 闭环 |
-| [ceph-rbd-released-pg-backup-implementation-20261005.md](notes/ceph-rbd-released-pg-backup-implementation-20261005.md) | 建设过程完整记录：RGW 用户创建、Secret 写入、WAL 归档生效、5 次排障的恢复演练 |
+| [cnpg-barman-cloud-backup-system.md](../notes/cnpg-barman-cloud-backup-system.md) | barman-cloud 插件体系、三个 CR、sidecar 注入实测、备份量与覆盖面、PITR 闭环 |
+| [ceph-rbd-released-pg-backup-implementation-20261005.md](../notes/ceph-rbd-released-pg-backup-implementation-20261005.md) | 建设过程完整记录：RGW 用户创建、Secret 写入、WAL 归档生效、5 次排障的恢复演练 |

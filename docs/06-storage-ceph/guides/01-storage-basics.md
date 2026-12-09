@@ -3,7 +3,7 @@
 > 这一章把“存储面试题”落到本环境的真机：PVE 本地 NVMe + LVM-thin、K8s Ceph RBD/NFS、
 > GitLab/Harbor 的 ext4、SMART 与 dmesg。
 >
-> 证据：[`assets/storage-basics/`](assets/storage-basics/README.md)。
+> 证据：[`assets/storage-basics/`](../assets/storage-basics/README.md)。
 
 ## 1. 本环境的存储地图
 
@@ -12,7 +12,7 @@
 | PVE 物理盘 | Intel NVMe 1TB，GPT，LVM `pve` | `parted`/`lsblk`/`smartctl` |
 | PVE 根 | `ext4` on `pve-root` 96G | `findmnt` |
 | PVE thin pool | `pve/data` 794.3G，当前 **66.35%**，VG 空闲 **16G** | `lvs`/`pvesm` |
-| K8s 块存储 | Ceph RBD `ceph-rbd-sc`（PV 数量见 [current-state.md](../00-cluster-overview/assets/current-state.md) §6），全部 `ReadWriteOnce` | `kubectl get pv/pvc` |
+| K8s 块存储 | Ceph RBD `ceph-rbd-sc`（PV 数量见 [current-state.md](../../00-cluster-overview/assets/current-state.md) §6），全部 `ReadWriteOnce` | `kubectl get pv/pvc` |
 | K8s 文件存储 | NFS `nfs-sc`，NFSv4.2 `hard` | `mount`/PV spec |
 | GitLab/Harbor | ext4 根盘 77G/58G，`discard,commit=30` | `findmnt` |
 | 物理健康 | NVMe `Percentage Used 0%`、`Media Errors 0`、Unsafe Shutdowns 7 | `smartctl` |
@@ -318,12 +318,12 @@ PVC（命名空间） → PV（集群） → StorageClass → CSI Driver → Cep
 ```text
 StorageClass: ceph-rbd-sc (Retain, Immediate), nfs-sc (Delete, Immediate)
 CSIDriver: rbd.csi.ceph.com (Persistent, attachRequired=true)
-PV/PVC 数量与非 Bound 数：见 [current-state.md](../00-cluster-overview/assets/current-state.md) §6（数字会变，不在此写死）；accessModes 全部 ReadWriteOnce
+PV/PVC 数量与非 Bound 数：见 [current-state.md](../../00-cluster-overview/assets/current-state.md) §6（数字会变，不在此写死）；accessModes 全部 ReadWriteOnce
 ```
 
 > SC/PV/PVC 三者的字段关系、动态供给 vs 静态供给、`claimRef` 由谁填，
 > 以及“nfs-sc 也是动态供给”这个易错点，用 `pg16-ceph-3` 真实对象走一遍见
-> [sc-pv-pvc-relationship-2026-12-09.md](notes/sc-pv-pvc-relationship-2026-12-09.md)。
+> [sc-pv-pvc-relationship-2026-12-09.md](../notes/sc-pv-pvc-relationship-2026-12-09.md)。
 
 ### 10.1 RWO 的真实语义
 

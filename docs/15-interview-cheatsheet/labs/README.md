@@ -223,7 +223,7 @@ smartctl -a /dev/nvme0n1 2>/dev/null | grep -E 'Percentage Used|Media and Data I
 dmesg -T | grep -iE 'medium error|i/o error|blk_update_request|nvme.*error'
 ```
 
-> 详细解释见 [06 Storage 10-storage-basics](../../06-storage-ceph/10-storage-basics.md)。
+> 详细解释见 [06 Storage 01-storage-basics](../../06-storage-ceph/guides/01-storage-basics.md)。
 
 ## 16. Kubernetes 核心考点
 

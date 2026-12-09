@@ -90,6 +90,6 @@ ceph osd pool stats <pool>  # PG 状态（Rebuilding/Recovery 异常即查）
 
 | 原篇 | 内容 |
 |---|---|
-| [ceph-capacity-nearfull-audit-20261124.md](notes/ceph-capacity-nearfull-audit-20261124.md) | 72% 占用拆解、空间占用排名、etcd-backups 增长根因与处理建议 |
-| [ceph-storage-pressure-postmortem-20261124.md](notes/ceph-storage-pressure-postmortem-20261124.md) | 容量告警完整复盘 + "删除对象空间不降"坑的原因与处理 |
-| [ceph-disk-optimization-2026-11-05.md](notes/ceph-disk-optimization-2026-11-05.md) | 镜像/Pod/GC/Harbor/Tekton/PVE discard 两轮清理（历史快照：Calico 时期） |
+| [ceph-capacity-nearfull-audit-20261124.md](../notes/ceph-capacity-nearfull-audit-20261124.md) | 72% 占用拆解、空间占用排名、etcd-backups 增长根因与处理建议 |
+| [ceph-storage-pressure-postmortem-20261124.md](../notes/ceph-storage-pressure-postmortem-20261124.md) | 容量告警完整复盘 + "删除对象空间不降"坑的原因与处理 |
+| [ceph-disk-optimization-2026-11-05.md](../notes/ceph-disk-optimization-2026-11-05.md) | 镜像/Pod/GC/Harbor/Tekton/PVE discard 两轮清理（历史快照：Calico 时期） |

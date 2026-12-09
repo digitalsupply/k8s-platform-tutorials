@@ -1,6 +1,6 @@
 # 存储基础证据（2026-11-11）
 
-对应教程：[`../../10-storage-basics.md`](../../10-storage-basics.md)。
+对应教程：[`../../guides/01-storage-basics.md`](../../guides/01-storage-basics.md)。
 
 | 文件 | 内容 |
 |---|---|

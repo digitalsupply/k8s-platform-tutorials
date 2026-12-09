@@ -36,7 +36,7 @@
 
 - 位置: docs/06-storage-ceph/README.md:273；docs/06-storage-ceph/notes/pv-cleanup-report.md:6、154、190、326；docs/06-storage-ceph/notes/minio-vs-ceph-rgw-analysis.md:167
 - 原文: 「本集群最终删除 **10 个失效 PV（95Gi）**，集群剩余 **18 个 PV** 全部 Bound。」「清理后 PV 总数 | **18，全部 Bound**」「`kubectl get pv --no-headers | wc -l   # 期望输出 18`」「18 个 PVC：」
-- 问题: 实测 17 个 PV（全部 Bound），06/README.md:305 与 10-storage-basics.md:15、321 以及 assets/csi-pv-pvc.txt 也都是 17。清理前总数因此应为 27（17 Bound + 10 Released），而 pv-cleanup-report.md:24-27、324 写「28 个 PV 总计 / 18 Bound」。数字被系统性多算 1，读者按 18 去核对会误判少了一个卷。
+- 问题: 实测 17 个 PV（全部 Bound），06/README.md:305 与 guides/01-storage-basics.md:15、321 以及 assets/csi-pv-pvc.txt 也都是 17。清理前总数因此应为 27（17 Bound + 10 Released），而 pv-cleanup-report.md:24-27、324 写「28 个 PV 总计 / 18 Bound」。数字被系统性多算 1，读者按 18 去核对会误判少了一个卷。
 - 证据/正确说法: `kubectl get pv --no-headers | wc -l` → 17，`kubectl get pv` 全部 Bound；`kubectl get pvc -A` 亦为 17。应统一为 17（清理后）/27（清理前）。
 
 ---

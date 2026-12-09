@@ -1,6 +1,6 @@
 # 04 · 存储 / 磁盘 / 文件系统面试题
 
-> 详细原理与真机证据：[06 Storage 10-storage-basics](../06-storage-ceph/10-storage-basics.md)。
+> 详细原理与真机证据：[06 Storage 01-storage-basics](../06-storage-ceph/guides/01-storage-basics.md)。
 > 本章只保留“一句话 + 纠偏 + 追问”。
 
 ## 1. 分区与设备
@@ -114,7 +114,7 @@
 
 ## 详细证据
 
-- [06 Storage 10-storage-basics](../06-storage-ceph/10-storage-basics.md)
+- [06 Storage 01-storage-basics](../06-storage-ceph/guides/01-storage-basics.md)
 - [06 证据目录](../06-storage-ceph/assets/storage-basics/README.md)
 - [12 Proxmox LVM/thin pool](../12-proxmox-pve/README.md)
 - [14 Containers 存储章](../14-containers/05-container-storage.md)
