@@ -35,15 +35,18 @@ Pool（逻辑池）→ Placement Group（放置组，数据条带化单位）→
 
 **告警链路**（本集群）：Ceph mon → Prometheus（ceph exporter）→ Alertmanager → 企微，容量/OSD/PG/健康/延迟/CSI 错误 21 条规则。
 
-## 3. 本集群现状（⁅实时⁆ 2026-12-09）
+## 3. 本集群现状（⁅实时⁆ 2026-12-09，A 级证据：本次经 ceph-01 直采）
 
 | 项 | 值 |
 |---|---|
-| 集群 | Ceph Reef 18.2.8，3 mon（10.0.0.31/41/51），ceph-01/02/03，6 OSD × 30GiB |
+| 集群 | Ceph Reef 18.2.8，clusterID `594e535e-d82c-11f0-afa7-bc24112b746f`，3 mon（quorum 正常，age 2w） |
+| 健康 | **HEALTH_OK**；mgr active 于 ceph-02；mds 1/1 up；osd 6/6 up；rgw 2 active |
+| 容量 | 180 GiB RAW，已用 **76 GiB（42.31%）**——远低于 70–72% 水位线，健康 |
+| 阈值 | `full 0.95 / backfillfull 0.90 / nearfull 0.85`——**默认值未收紧**（§4 收紧建议未采纳） |
+| k8s-rbd | 14 个 RBD 镜像（与 RBD PV 数对应） |
 | 最近容量事件 | 2026-11-24 NEARFULL（etcd-backups bucket 增长），已处理 |
 | m01 磁盘 | `/dev/sda1` 77G 用 70G（**92%**，偏紧） |
 | m01 内存 | 7.8Gi 总，available 1.8Gi（偏紧） |
-| ceph-01 SSH | ⚠️ 当前密钥失效（`Permission denied`），Ceph 侧实时查询受限——历史遗留问题 |
 
 ## 4. 推荐规范（联网核实，2026-12-09）
 
