@@ -46,11 +46,30 @@
 
 ---
 
+## 内容布局（2026-12 重构后）
+
+每个章节目录统一三层结构：
+
+```text
+docs/<章节>/
+ ├─ README.md        入口：本章知识地图、学习路线、guides 索引、踩坑速查
+ ├─ guides/          正式教程：概念 → 原理 → 配置 → 日常运维实践 → 本集群实践 → 故障排查 → 推荐规范 → 原篇索引
+ ├─ notes/           原始记录：真实运维/排障/审计过程（只增不删，事实源头）
+ ├─ assets/          实测证据与配置资产
+ └─ scripts/         配套脚本（多为只读采集）
+```
+
+**三层各司其职**：guides 讲知识（可学习可操作）、notes 保事实（真实证据）、README 做导航。同一主题的多篇 notes 由对应 guide 索引，不重复正文。
+
+全仓库重构报告：[docs/00-cluster-overview/notes/documentation-refactor-report.md](docs/00-cluster-overview/notes/documentation-refactor-report.md)。
+
+---
+
 ## 怎么读
 
 1. **先读 00**，建立节点、网络、存储、入口、可观测性的地图；
 2. **再按问题选分类**：Service 不通看 02/07，告警不响看 04，PVC 不回收看 06，控制面抖动看 08；
-3. **每个分类先读 README**，再看 `notes/` 里的原始过程记录；
+3. **每个分类先读章 README（入口）→ guides/ 正式教程 → 需要原始过程时看 notes/**；
 4. **需要复现时看 `assets/` / `scripts/`**，但不要直接 apply 到生产，先替换 IP、域名、凭据。
 
 推荐学习顺序（从概念到工程）：
@@ -76,7 +95,7 @@
 ## 当前集群状态
 
 > **唯一数字源**：[docs/00-cluster-overview/assets/current-state.md](docs/00-cluster-overview/assets/current-state.md)。
-> 由 `assets/collect_current_state.py` 只读采集（最近一次：2026-11-11 23:5x），**数字只在那里改**。
+> 由 `assets/collect_current_state.py` 只读采集（最近一次：2026-12-09），**数字只在那里改**。
 
 这一节原来有一张"6 节点 / 31 Application / 44 PrometheusRule / 27 ServiceMonitor"的表，
 和 `current-state.md`、`04-current-state.md` 是三份副本，各自漂移（审计时实测已是 43 / 26）。
@@ -134,13 +153,14 @@
 
 ```text
 k8s-platform-tutorials/
-├── README.md
+├── README.md                     # 总入口：目录、怎么读、内容布局、资产索引
 └── docs/
     ├── 00-cluster-overview/
-    │   ├── README.md              # 分类导读：情况/原理/坑/修复
-    │   ├── notes/                 # 原始过程记录
-    │   ├── assets/                # 快照、备份、导出的 YAML
-    │   └── scripts/               # Python/Shell 工具
+    │   ├── README.md              # 章节入口：知识地图/学习路线/索引
+    │   ├── guides/                # 正式教程（概念→原理→实践→规范→原篇索引）
+    │   ├── notes/                 # 原始过程记录（只增不删，事实源头）
+    │   ├── assets/                # 实测证据、YAML、配置、快照
+    │   └── scripts/               # Python/Shell 工具（优先只读）
     ├── 01-kubernetes-k3s/
     ├── 02-cilium-ebpf/
     ├── 03-gitlab/
@@ -162,11 +182,12 @@ k8s-platform-tutorials/
     └── 19-audit/
 ```
 
-每个分类目录的统一约定：
+每个分类目录的统一约定（2026-12 重构后）：
 
-- `README.md`：导读（当时情况 / 概念原理 / 踩坑点 / 修复关键 / 文档与资产索引）；
-- `notes/`：当时写的过程记录、审计报告、执行报告（保留原始细节）；
-- `assets/`：YAML、JSON、配置备份、当前状态快照；
+- `README.md`：**章节入口**——本章知识地图、学习路线、guides 索引、踩坑速查、资产索引；
+- `guides/`：**正式教程**——概念 → 原理 → 关键配置 → 日常运维实践 → 本集群真实实践 → 故障排查 → 推荐规范 → 原篇索引（多篇 notes 按主题整合，notes 不删）；
+- `notes/`：当时写的过程记录、审计报告、执行报告（保留原始细节，事实源头）；
+- `assets/`：YAML、JSON、配置备份、当前状态快照、实测证据；
 - `scripts/`：Python/Shell 工具，优先只读、可重复执行。
 
 ---
