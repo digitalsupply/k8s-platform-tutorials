@@ -11,7 +11,8 @@
 GitLab 安装与访问        guides/01
    ├─ 端口 80 排查        guides/02
    ├─ Harbor 仓库        guides/03
-   └─ CI/CD→GitOps 链路  guides/04
+   ├─ CI/CD→GitOps 链路  guides/04
+   └─ 多仓库同步实战      guides/05
 ```
 
 ## guides 教程索引
@@ -22,6 +23,7 @@ GitLab 安装与访问        guides/01
 | [02-gitlab-port80-troubleshooting.md](guides/02-gitlab-port80-troubleshooting.md) | 监听 80 但访问超时：Cilium 残留 iptables 规则根因与修复 | port80 系列四篇 |
 | [03-harbor-registry.md](guides/03-harbor-registry.md) | Harbor Compose 部署、配置坑、Trivy、OIDC 登录消失事故 | harbor-config-pitfalls、harbor-accounts-registry、harbor-oidc note |
 | [04-cicd-gitops-integration.md](guides/04-cicd-gitops-integration.md) | GitLab→Tekton→Harbor→ArgoCD 链路（无路由约束下的轮询方案）、Token/Webhook 凭据 | cicd-gitops、tokens-webhooks |
+| [05-git-multi-repo-sync.md](guides/05-git-multi-repo-sync.md) | 多仓库同步实战：集群内取 GitLab 凭据、git 协议被墙走 GitHub Git Data API、gitee 强推、非 ASCII 路径、非快进 rebase、Argo refresh、一键同步脚本 | 2026-12-12 compassio 三仓同步实战 |
 
 ## 真实集群概览（2026-12-09）
 
