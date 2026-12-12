@@ -27,6 +27,7 @@
 |---|---|
 | 事件巡检 | Warning 事件纳入日常巡检（guides/01 §4） |
 | 已下线组件 | Knative（2026-10-13）、Tekton demo（2026-10-28）——记录留痕 |
+| Chaos Mesh | **2.7.0 已落地**（2026-12-12，ArgoCD 托管 platform-chaos-mesh；daemon 限 100m/256Mi，dashboard 关闭）——恢复能力验证工具 |
 
 ## 重要踩坑速查
 

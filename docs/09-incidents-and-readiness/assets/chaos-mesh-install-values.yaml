@@ -1,0 +1,30 @@
+# Chaos Mesh 安装 values（2026-12-12）
+# 约束：控制节点内存紧（master02 96%）——requests 锁小值；dashboard 不装（省内存，CRD/CLI 方式够用）
+
+common:
+  # 不装 dashboard：Web UI 省掉，CLI + kubectl 方式足够
+  dashboard:
+    enabled: false
+
+chaosDaemon:
+  # 每节点一个：锁小 requests（master02 只剩 ~4% 余量）
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+controllerManager:
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+
+# 只启用当前需要的实验类型（全开会增加 controller watch 负担）
+# 保留：网络/Pod/IO/压力/时间——覆盖韧性验证主场景
+# 关闭：JVM/AWS/HTTP 等按需再开

@@ -1,7 +1,7 @@
 # 03 · 混沌工程与故障演练：恢复能力验证
 
 > **主题**：Chaos Engineering 原则、故障演练方法论、恢复能力验证
-> **实测**：混沌平台集群内无（F 级）；演练经验为历史实战（B 级：etcd 恢复/CNPG PITR）
+> **实测**：**Chaos Mesh 2.7.0 已落地**（2026-12-12，A 级：ArgoCD 托管实测）；演练经验为历史实战（B 级：etcd 恢复/CNPG PITR）
 > **知识来源**：Chaos Engineering 原则（Netflix 传统）+ 官方文档消化（D 级）
 
 ---
@@ -29,10 +29,24 @@
 
 **集成**：混沌平台跑在集群内（独立 ns）→ CRD 声明实验 → 观察（04 章可观测体系是混沌的"眼睛"——没可观测不配做混沌）。
 
-## 3. 本集群现状（如实）
+## 3. 本集群现状（Chaos Mesh 已落地，2026-12-12 实测）
 
-- **无混沌平台**——集群为实验/学习定位（00 章 guides/01），业务连续性压力小
-- **已有的"被动混沌"经验**：断电（共生架构反复发生）、nodeplugin 重启、kube-proxy nftables 切换失败（07 章 guides/02）——**真实故障已经充当了混沌实验**，缺的是系统性
+**安装实录**（A 级）：
+
+| 项 | 值 |
+|---|---|
+| 版本 | Chaos Mesh **2.7.0**（chart 2.7.0——v1 webhook 兼容 K8s 1.35；2.0.2 是 v1beta1 已移除，踩坑记录） |
+| 管理方式 | **ArgoCD Application `platform-chaos-mesh`**（helm chart 型 source，targetRevision pin 2.7.0）——已消除雪花 |
+| 资源约束 | daemon requests 100m/256Mi、controller 200m/512Mi（控制节点内存紧）；**dashboard 关闭**（省内存，CRD/CLI 方式够用） |
+| daemon 落点 | 3 个 worker 节点（chart 默认无 control-plane toleration——desired=3；实验目标是 worker 负载，无影响） |
+| 首轮状态 | controller×3 + daemon×3 + dns-server 全 Running；安装期 controller 3 次重启为 ArgoCD 重建 RS 的 leader election 瞬时竞争（非 OOM） |
+
+**踩坑记录**（Helm chart 型 Application 的三个坑）：
+1. helm chart source 必须 `targetRevision`（pin 版本）——空值报 InvalidSpecError
+2. helm chart source 的 `valueFiles` 按 **chart 仓库**解析（不是 GitOps 仓库）——传值改用 `helm.parameters`
+3. chart 版本与 K8s 版本兼容性——admissionregistration v1beta1（chart 2.0.2）在 1.35 已移除，选 2.7.0（v1 webhook）
+
+**已有"被动混沌"经验**：断电（共生架构反复发生）、nodeplugin 重启、kube-proxy nftables 切换失败（07 章 guides/02）——真实故障充当了混沌实验，现在有了系统性工具。
 
 **恢复能力验证基线**（现有实证）：
 - etcd 单成员误删 → 六步恢复成功（00 章 guides/02）✅
@@ -44,7 +58,7 @@
 | 级别 | 判断 |
 |---|---|
 | **生产业务集群** | **推荐**——混沌是 SRE 的验收测试：没有混沌的"高可用"是口头承诺 |
-| **本集群（实验定位）** | **条件性**：业务上线后（compassio 类）再上混沌——当前规模混沌边际收益 < 运维成本 |
+| **本集群（实验定位）** | **已落地**（2026-12-12）：Chaos Mesh 2.7.0 入 GitOps——用于**恢复能力验证**（首轮实验按下方起步建议）；业务上线后扩展为常态化韧性测试 |
 | **前置条件** | 可观测体系完备（04 章）→ 稳态假设有 metrics 依据；告警有效性已治理（04 章 guides/05）→ 实验信号可信 |
 
 **起步建议**（真要开始时）：Chaos Mesh 单场景起步——**杀一个 Pod**（最温和）→ 验证 Pod 重建 + 告警触发 → 逐步到网络分区/节点故障。**永远不在业务高峰做首轮实验**。
