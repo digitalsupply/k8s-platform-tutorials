@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fault-02
+  namespace: fault-lab
+spec:
+  nodeSelector:
+    zone: test-z          # 集群节点全是 zone=test-a，没有 test-z
+  containers:
+    - name: nginx
+      image: nginx:1.25

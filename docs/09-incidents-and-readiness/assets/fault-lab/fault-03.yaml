@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fault-03
+  namespace: fault-lab
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: does-not-exist   # 集群里没有这个 SC
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fault-07
+  namespace: fault-lab
+spec:
+  containers:
+    - name: app
+      image: python:3.12-alpine
+      command: ["/bin/sh", "-c", "python3 -c 'a = bytearray(64 * 1024 * 1024); import time; time.sleep(600)'"]
+      resources:
+        limits:
+          memory: 16Mi      # 分配 64Mi > limit 16Mi → OOMKilled

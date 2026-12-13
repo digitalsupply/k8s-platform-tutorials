@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fault-06
+  namespace: fault-lab
+spec:
+  containers:
+    - name: app
+      image: nginx:1.25
+      command: ["/bin/sh", "-c", "exit 1"]   # 启动即失败
