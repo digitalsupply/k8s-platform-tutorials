@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tls-secret
+  namespace: fault-lab
+type: Opaque          # 写错：TLS Secret 必须是 kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==   # 假证书（base64）
+  tls.key: LS0tLS1CRUdJTiBQUklWQVRFTEtFUC0tLS0tCg==
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-06
+  namespace: fault-lab
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [fault-06.local]
+      secretName: tls-secret      # 引用这个"类型不对"的 Secret
+  rules:
+    - host: fault-06.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: svc-not-exist
+                port:
+                  number: 80

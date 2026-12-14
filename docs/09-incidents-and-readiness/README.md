@@ -11,7 +11,8 @@
 事故复盘（事件排查/下线记录）   guides/01
    ├─ 三个不可逆                guides/02
    ├─ 混沌工程与故障演练        guides/03
-   └─ Pod 故障排查实验室（8 故障） guides/04
+   ├─ Pod 故障排查实验室（8 故障） guides/04
+   └─ 网络配置层实验室（9 故障）  guides/05
 ```
 
 ## guides 教程索引
@@ -22,6 +23,7 @@
 | [02-three-irreversibles.md](guides/02-three-irreversibles.md) | 不可逆操作/状态/决策三类识别与防护 | 10-three-irreversibles（根目录文档）+ assets 实测 |
 | [03-chaos-engineering.md](guides/03-chaos-engineering.md) | 混沌工程四原则、演练方法论、恢复能力验证基线 | 混沌平台集群内无（如实）；被动混沌经验为实测 |
 | [04-pod-troubleshooting-lab.md](guides/04-pod-troubleshooting-lab.md) | Pod 8 类故障注入实验室：调度/镜像/进程三层定位、决策树、同表象区分表 | 8 故障 2026-12-13 实测（A 级注入 + B 级排查实录） |
+| [05-network-config-troubleshooting-lab.md](guides/05-network-config-troubleshooting-lab.md) | 网络/配置层 9 故障实验室：Service/Ingress/ConfigMap/Secret/探针/滚动更新、契约模型、决策树 | 9 故障 2026-12-13/14 实测（A 级注入 + B 级排查实录） |
 
 ## 真实集群概览（2026-12-09）
 
@@ -31,6 +33,7 @@
 | 已下线组件 | Knative（2026-10-13）、Tekton demo（2026-10-28）——记录留痕 |
 | Chaos Mesh | **2.7.0 已落地**（2026-12-12，ArgoCD 托管 platform-chaos-mesh；daemon 限 100m/256Mi，dashboard 关闭）——恢复能力验证工具 |
 | Pod 故障实验室 | **8 故障演练完成**（2026-12-13，A 级注入 + B 级排查实录）——调度/镜像/进程三层定位方法论（guides/04） |
+| 网络配置层实验室 | **9 故障演练完成**（2026-12-13/14，A 级注入 + B 级排查实录）——Service/Ingress/配置/探针/更新契约方法论（guides/05） |
 
 ## 重要踩坑速查
 

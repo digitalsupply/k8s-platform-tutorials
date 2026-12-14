@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-07
+  namespace: fault-lab
+  labels:
+    app: web
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.25
+      readinessProbe:
+        httpGet:
+          path: /not-exist        # 写错：nginx 根路径是 /
+          port: 80
+        initialDelaySeconds: 5
+        periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-07
+  namespace: fault-lab
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

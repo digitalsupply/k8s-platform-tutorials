@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-backend
+  namespace: fault-lab
+  labels:
+    app: web            # Pod 真实 label
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.25
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-02
+  namespace: fault-lab
+spec:
+  selector:
+    app: web-wrong      # selector 写错——对不上 Pod 的 app=web
+  ports:
+    - port: 80
+      targetPort: 80

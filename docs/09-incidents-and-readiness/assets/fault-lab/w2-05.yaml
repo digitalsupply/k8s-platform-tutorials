@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: fault-lab
+data:
+  app.conf: |
+    server {
+      listen 80;
+      location / {
+        return 200 "config loaded";
+      }
+    }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-05
+  namespace: fault-lab
+spec:
+  containers:
+    - name: app
+      image: nginx:1.25
+      command: ["/bin/sh", "-c", "cat /etc/app/app.conf || exit 1"]   # 配置文件不在 → 退出

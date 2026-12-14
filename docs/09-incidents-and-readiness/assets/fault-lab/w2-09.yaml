@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-09
+  namespace: fault-lab
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0      # 不允许任何不可用（新 Pod 不 Ready，旧 Pod 不能停）
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: web-09
+  template:
+    metadata:
+      labels:
+        app: web-09
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.26
+          readinessProbe:            # 新 Pod 永远不 Ready → 死锁可见
+            httpGet:
+              path: /not-exist
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 5
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web-09-pdb
+  namespace: fault-lab
+spec:
+  minAvailable: 1            # 至少保留 1 个可用（replicas=1 → 任何 disruption 都不允许）
+  selector:
+    matchLabels:
+      app: web-09
