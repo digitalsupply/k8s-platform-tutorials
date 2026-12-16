@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-05
+  namespace: fault-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-05
+  template:
+    metadata:
+      labels:
+        app: web-05
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.25
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web-05-hpa
+  namespace: fault-lab
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web-05
+  minReplicas: 2
+  maxReplicas: 3        # 顶满上限——replicas 被 HPA 锁在 [2,3]
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

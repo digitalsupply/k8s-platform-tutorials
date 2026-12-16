@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-04
+  namespace: fault-lab
+spec:
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: zone
+                operator: In
+                values: [test-z]      # 集群没有这个 zone——软约束静默失效
+  containers:
+    - name: nginx
+      image: nginx:1.25

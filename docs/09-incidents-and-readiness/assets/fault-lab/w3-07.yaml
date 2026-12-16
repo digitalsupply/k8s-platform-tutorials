@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app-sa
+  namespace: fault-lab
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secret
+  namespace: fault-lab
+type: Opaque
+stringData:
+  token: "real-secret-value"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-07
+  namespace: fault-lab
+spec:
+  serviceAccountName: app-sa        # 专属 SA——零 RBAC 权限
+  containers:
+    - name: app
+      image: bitnami/kubectl:latest
+      # 应用启动时通过 API 读自己的 Secret（真实应用的常见 bootstrap 模式）
+      command: ["/bin/sh", "-c",
+        "kubectl get secret app-secret -o jsonpath='{.data.token}' && echo READY || exit 1"]

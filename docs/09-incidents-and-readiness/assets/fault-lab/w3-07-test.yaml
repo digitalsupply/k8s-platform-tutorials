@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rbac-test
+  namespace: fault-lab
+spec:
+  serviceAccountName: app-sa
+  restartPolicy: Never
+  containers:
+    - name: kubectl
+      image: bitnami/kubectl:latest
+      command: ["/bin/sh", "-c", "kubectl get secret app-secret -o jsonpath='{.data.token}' && echo READY || echo FAILED"]

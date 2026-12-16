@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-06
+  namespace: fault-lab
+spec:
+  containers:
+    - name: app
+      image: nginx:1.25
+      command: ["/bin/sh", "-c", "MSG=$(cat /etc/app/message); while true; do echo $(date) $MSG; sleep 5; done"]
+      volumeMounts:
+        - name: config
+          mountPath: /etc/app
+  volumes:
+    - name: config
+      configMap:
+        name: app-config
