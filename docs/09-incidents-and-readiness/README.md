@@ -14,7 +14,8 @@
    ├─ Pod 故障排查实验室（8 故障） guides/04
    ├─ 网络配置层实验室（9 故障）  guides/05
    ├─ 节点调度权限层实验室（8 故障） guides/06
-   └─ kubeadm 证书过期演练       guides/07
+   ├─ kubeadm 证书过期演练       guides/07
+   └─ 控制面 HA 演练（quorum/VIP） guides/08
 ```
 
 ## guides 教程索引
@@ -28,6 +29,7 @@
 | [05-network-config-troubleshooting-lab.md](guides/05-network-config-troubleshooting-lab.md) | 网络/配置层 9 故障实验室：Service/Ingress/ConfigMap/Secret/探针/滚动更新、契约模型、决策树 | 9 故障 2026-12-13/14 实测（A 级注入 + B 级排查实录） |
 | [06-node-scheduling-permission-lab.md](guides/06-node-scheduling-permission-lab.md) | 节点/调度/权限层 8 故障实验室：NotReady/磁盘压力/污点/软亲和性/HPA/热更新/RBAC/SC、归属机制、决策树 | 8 故障 2026-12-14/16 实测（A 级注入 + B 级排查实录） |
 | [07-certificate-expiration-drill.md](guides/07-certificate-expiration-drill.md) | kubeadm 证书过期演练：通道分断定位、误导性错误识别、renew 修复全流程（含 kubeadm ExtKeyUsage bug 绕行） | 2026-12-16 master01 实测（A 级：真实注入过期证书 + renew 修复） |
+| [08-ha-drill-quorum-vip.md](guides/08-ha-drill-quorum-vip.md) | 控制面 HA 演练：双 Master 停机（quorum 丢失读+写全断、VIP 漂移验证、恢复路径）+ etcd 磁盘满预案 | 2026-12-16 实测（A 级：真实停 kubelet/etcd，m01 在线风险受控） |
 
 ## 真实集群概览（2026-12-09）
 
@@ -40,6 +42,7 @@
 | 网络配置层实验室 | **9 故障演练完成**（2026-12-13/14，A 级注入 + B 级排查实录）——Service/Ingress/配置/探针/更新契约方法论（guides/05） |
 | 节点调度权限层实验室 | **8 故障演练完成**（2026-12-14/16，A 级注入 + B 级排查实录）——节点健康/调度约束/归属机制/RBAC 方法论（guides/06） |
 | kubeadm 证书过期演练 | **完成**（2026-12-16，master01 实测）——通道分断定位 + renew 修复 + kubeadm ExtKeyUsage bug 绕行（guides/07） |
+| 控制面 HA 演练 | **完成**（2026-12-16 实测）——双 Master 停机：quorum 丢失读+写全断（非"只读"）、VIP 漂移正常、恢复 ~3 分钟；etcd 磁盘满预案（guides/08）；SLO 定义见 17 章 guides/03 |
 
 ## 重要踩坑速查
 
