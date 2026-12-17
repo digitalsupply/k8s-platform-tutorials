@@ -77,4 +77,4 @@ worker Pod            → 不受影响（不直依赖 etcd）
 |---|---|
 | [w5-01-two-masters-down-drill.md](../notes/fault-lab/w5/w5-01-two-masters-down-drill.md) | 双 Master 停机演练五段实录（设计/第一轮/第二轮/恢复/总结） |
 | [w5-02-etcd-disk-full.md](../notes/fault-lab/w5/w5-02-etcd-disk-full.md) | etcd 磁盘写满处置手册（预案） |
-| 配套脚本（assets/fault-lab/） | [w5-drill.sh](assets/fault-lab/w5-drill.sh)（演练：kubelet/etcd/recover 三相）、[w5-etcd-disk-check.sh](assets/fault-lab/w5-etcd-disk-check.sh)（etcd 磁盘只读诊断） |
+| 配套脚本（assets/fault-lab/） | [w5-drill.sh](../assets/fault-lab/w5-drill.sh)（演练：kubelet/etcd/recover 三相）、[w5-etcd-disk-check.sh](../assets/fault-lab/w5-etcd-disk-check.sh)（etcd 磁盘只读诊断） |
