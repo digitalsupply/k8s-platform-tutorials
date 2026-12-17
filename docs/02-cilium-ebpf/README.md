@@ -8,11 +8,12 @@
 ## 本章知识地图
 
 ```text
-Cilium/eBPF 原理与观测        guides/01
+Cilium/eBPF 原理与观测       guides/01
    └─ Calico→Cilium 迁移全程   guides/02
         └─ NetworkPolicy 对比  guides/03
 根目录实战教程（bpf lb/ipcache/四核心概念…） 见下方索引
 labs/（分级实验）+ experiment/（原始采集）
+Service 流量路径实测          guides/04
 ```
 
 ## guides 教程索引
@@ -22,6 +23,7 @@ labs/（分级实验）+ experiment/（原始采集）
 | [01-cilium-ebpf-fundamentals.md](guides/01-cilium-ebpf-fundamentals.md) | eBPF/Cilium 架构、Service 数据面、Hubble、排查顺序 | cilium-ebpf-evaluation、cilium-tutorial、hubble-observe、service-datapath、troubleshooting-order、ip-a |
 | [02-calico-to-cilium-migration.md](guides/02-calico-to-cilium-migration.md) | 迁移决策框架、Phase 0、全量切换、KPR、收尾 | migration-analysis、readiness、phase0-felix、full-cutover、kubeproxy-replacement、leftover-cleanup |
 | [03-network-policy-comparison.md](guides/03-network-policy-comparison.md) | 功能/性能/策略对比、探针放行坑、MetalLB L2 平替 | calico-vs-cilium 全量对比、metallb 三篇 |
+| [04-service-path-verification.md](guides/04-service-path-verification.md) | Service 流量路径实测：Pod A→ClusterIP→Pod B（Cilium KPR 三重证据：BPF Map + KUBE-SERVICES=0 + tcpdump 反向证据）+ 传统 iptables 逐层对比 | 2026-12-17 worker01 实测（A 级） |
 
 ## 根目录实战教程（已跟踪文档，索引）
 

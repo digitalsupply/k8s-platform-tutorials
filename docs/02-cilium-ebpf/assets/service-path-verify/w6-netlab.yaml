@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: net-a
+  namespace: fault-lab
+spec:
+  restartPolicy: Never
+  containers:
+    - name: curl
+      image: curlimages/curl:latest
+      command: ["/bin/sh", "-c", "sleep 3600"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: net-b
+  namespace: fault-lab
+  labels:
+    app: net-b
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.25
+      ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-net
+  namespace: fault-lab
+spec:
+  selector:
+    app: net-b
+  ports:
+    - port: 80
+      targetPort: 80
