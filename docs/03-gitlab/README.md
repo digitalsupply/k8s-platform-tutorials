@@ -43,8 +43,9 @@ GitLab 安装与访问        guides/01
 | 3 | GitLab 与集群无路由 → Webhook 推送方案不可行，改 Runner 轮询 | [04](guides/04-cicd-gitops-integration.md) §1 |
 | 4 | ArgoCD 拉 GitOps 仓库用 Deploy Token，不用 root 凭据 | [01](guides/01-gitlab-install-access.md) §3 |
 | 5 | GitLab webhook ≠ K8s admission webhook（两类机制） | [04](guides/04-cicd-gitops-integration.md) §3 |
+| 6 | 主机盘满 ≠ 提交次数多：46G 是 0 容器下的 Docker 镜像层，仓库总共才 758M | [note](notes/gitlab-host-disk-99pct-docker-containerd-2026-12-20.md) §3 |
 
 ## 资产、脚本与原始资料
 
 - **资产**：`assets/gitlab-runner-*.yaml`（Runner 部署）、`argocd-repo-secret.example.yaml`、`harbor-nginx-reload.*`（登录修复）
-- **原始资料**：`notes/` 3 篇全保留（repo-access 教程、harbor-oidc 事故、install-and-port 历史记录）
+- **原始资料**：`notes/` 4 篇全保留（repo-access 教程、harbor-oidc 事故、install-and-port 历史记录、主机磁盘 99% 清理）
