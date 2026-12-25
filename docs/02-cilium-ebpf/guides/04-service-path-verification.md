@@ -1,7 +1,7 @@
 # 04 · Service 流量路径实测：Pod A → ClusterIP → Pod B（Cilium KPR 验证）
 
 > **主题**：本集群 Cilium eBPF 数据面下 Service 转发的完整链路实测，与传统（Calico + kube-proxy iptables）逐层对比
-> **实测**：2026-12-17（A 级：net-a → svc-net → net-b 端到端验证 + BPF Map + iptables 缺席三重证据）；runbook 见 [notes/service-path-verify/](../notes/service-path-verify/w6-service-path-verification.md)
+> **实测**：2026-12-17 实验验证（netlab 同节点）+ 2026-12-25 真实案例验证（compassio-frontend→backend 跨节点生产流量，A 级：端到端 + BPF Map + iptables 缺席 + tcpdump 四重证据）；runbook 见 [notes/service-path-verify/](../notes/service-path-verify/w6-service-path-verification.md)
 > **配套**：实验 manifest [w6-netlab.yaml](../assets/service-path-verify/w6-netlab.yaml)
 
 ---
@@ -62,6 +62,43 @@ Pod A 包（dst=VIP）
 | tcpdump 可见 | ✅ 抓到 | ❌ **抓不到**（BPF 早期截胡） |
 | kube-proxy | 运行 + 服务链 | **无**（ds=0 + KUBE-SERVICES=0） |
 | 可观测 | 需额外组件 | Hubble（本环境 observe 未出流——见 §5） |
+
+## 4.1 真实案例验证：compassio-frontend → compassio-backend（2026-12-25）
+
+不用 fault-lab 实验环境——**集群真实业务流量**就是 Pod A → Service → Pod B 的活案例：
+
+```text
+Pod A：compassio-frontend（worker03，10.244.5.64）
+  → Service：compassio-backend（ClusterIP 10.108.227.82，selector app=compassio-backend，8000→8000）
+  → Pod B：compassio-backend（worker02，10.244.4.168）——跨节点流量
+```
+
+**五步验证（全部实测）**：
+
+```bash
+# 1. 三层对应（Service 声明 → 后端 Pod → EndpointSlice 映射）
+kubectl -n compassio get svc compassio-backend -o jsonpath='{.spec.clusterIP}{"\n"}{.spec.selector}'
+kubectl -n compassio get pods -l app=compassio-backend -o wide
+kubectl -n compassio get endpointslice -o jsonpath='{.endpoints[0].addresses}'
+
+# 2. 端到端（Pod A = 真实业务方 frontend——生产流量）
+kubectl -n compassio exec deploy/compassio-frontend -- \
+  curl -s -o /dev/null -w '%{http_code}' http://10.108.227.82:8000/
+# 实测：http=404（应用层应答——链路通；404 是 backend 根路径无路由，不是链路断）
+
+# 3. eBPF 服务映射
+kubectl -n kube-system exec ds/cilium -- cilium bpf lb list | grep 10.108.227.82
+# 实测：10.108.227.82:8000 → 10.244.4.168:8000（+ [ClusterIP, non-routable] 标记条目）
+
+# 4. kube-proxy 缺席
+ssh root@worker 'iptables-save | grep -c KUBE-SERVICES'   # 实测：0
+kubectl -n kube-system get ds | grep kube-proxy             # 实测：空
+
+# 5. tcpdump 反向证据（跨节点也抓不到）
+tcpdump -i any -nn -c 6 "host 10.244.5.64 and tcp port 8000"   # 实测：0 packets
+```
+
+**真实案例的意义**：W6 实验（netlab 同节点）与本案例（跨节点真实业务流量）双重验证——**tcpdump 抓不到跨节点 eBPF 服务流量**（native routing 无隧道封装，包在 BPF hook 早期被处理）。
 
 ## 5. 实测局限（如实）
 

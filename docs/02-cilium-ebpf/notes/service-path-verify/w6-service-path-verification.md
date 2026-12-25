@@ -105,7 +105,27 @@ tcpdump：抓不到（包在 BPF hook 早期就被处理）
 - **conntrack 表未抓到该流**：`cilium bpf conntrack list | grep 10.98.227.32` 空——连接完成后条目可能已老化。长效连接（或持续打流量）可捕获
 - **同节点测试**：两 Pod 同 worker01——跨节点路径（IPIP/原生路由封装）未在本实验覆盖（迁移笔记有跨节点实测：native routing 无隧道）
 
-## 5. 验证命令速查（复现）
+## 5. 真实案例补充（2026-12-25：compassio-frontend → compassio-backend，跨节点生产流量）
+
+不用实验环境——**集群真实业务**就是活案例（五步命令全部实测）：
+
+```text
+Pod A：compassio-frontend（worker03，10.244.5.64）
+  → Service compassio-backend（ClusterIP 10.108.227.82，8000→8000）
+  → Pod B：compassio-backend（worker02，10.244.4.168）——跨节点
+```
+
+| 验证 | 命令 | 实测 |
+|---|---|---|
+| 三层对应 | `get svc -o jsonpath` + `get pods -l app=compassio-backend -o wide` + endpointslice | 10.108.227.82 / worker02 10.244.4.168 / ready=true |
+| 端到端 | `exec deploy/compassio-frontend -- curl http://10.108.227.82:8000/` | **http=404**（应用层应答——链路通） |
+| eBPF 映射 | `cilium bpf lb list \| grep 10.108.227.82` | `→ 10.244.4.168:8000` ✓ |
+| kube-proxy 缺席 | `iptables-save \| grep -c KUBE-SERVICES` | **0** ✓ |
+| tcpdump（跨节点） | worker03 抓 `host 10.244.5.64 and tcp port 8000` | **0 packets** ✓ |
+
+**双重验证意义**：W6 实验（同节点）+ 真实案例（跨节点生产流量）——tcpdump 抓不到跨节点 eBPF 服务流量（native routing 无隧道，包在 BPF hook 早期被处理）。
+
+## 6. 验证命令速查（复现）
 
 ```bash
 # 端到端
