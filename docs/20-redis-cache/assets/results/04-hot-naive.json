@@ -1,0 +1,48 @@
+{
+  "experiment": "hot_key_breakdown",
+  "strategy": "naive",
+  "concurrency": 50,
+  "ttl": 1.0,
+  "logical_ttl": 2,
+  "warm": {
+    "status": 200,
+    "body": {
+      "value": {
+        "id": "hot:product:1",
+        "name": "hot-product",
+        "price": 99.0
+      },
+      "source": "db"
+    },
+    "ms": 151.891
+  },
+  "wait_before_burst_s": 1.5,
+  "wall_ms": 213.631,
+  "http_status": {
+    "200": 50
+  },
+  "sources": {
+    "db": 50
+  },
+  "latency_ms": {
+    "count": 50,
+    "avg_ms": 170.59,
+    "p50_ms": 170.508,
+    "p95_ms": 180.131,
+    "p99_ms": 182.202,
+    "max_ms": 182.245
+  },
+  "counters": {
+    "requests": 50,
+    "cache_misses": 50,
+    "db_calls": 50
+  },
+  "app_latency_ms": {
+    "samples": 50,
+    "avg": 153.015,
+    "p50": 151.692,
+    "p95": 158.216,
+    "p99": 159.364,
+    "max": 160.304
+  }
+}

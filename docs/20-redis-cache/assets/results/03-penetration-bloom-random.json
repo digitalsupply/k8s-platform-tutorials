@@ -1,0 +1,44 @@
+{
+  "experiment": "cache_penetration",
+  "strategy": "bloom",
+  "key_mode": "random",
+  "count": 20000,
+  "concurrency": 50,
+  "ttl": 60,
+  "bloom_build": {
+    "built": 100000,
+    "bits": 2000000,
+    "hashes": 8,
+    "approx_bytes": 250000,
+    "seconds": 8.317
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "wall_ms": 13177.207,
+      "http_status": {
+        "200": 20000
+      },
+      "sources": {
+        "bloom_reject": 19996,
+        "db_miss": 3,
+        "null_cache": 1
+      },
+      "latency_ms": {
+        "count": 20000,
+        "avg_ms": 32.821,
+        "p50_ms": 30.256,
+        "p95_ms": 61.3,
+        "p99_ms": 81.048,
+        "max_ms": 147.401
+      },
+      "counters": {
+        "requests": 20000,
+        "bloom_rejects": 19996,
+        "cache_misses": 3,
+        "db_calls": 3,
+        "null_hits": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: deeptutor:/PersistentVolumeClaim:deeptutor/redis-data
+    pv.kubernetes.io/bind-completed: "yes"
+    pv.kubernetes.io/bound-by-controller: "yes"
+    volume.beta.kubernetes.io/storage-provisioner: rbd.csi.ceph.com
+    volume.kubernetes.io/storage-provisioner: rbd.csi.ceph.com
+  creationTimestamp: "2026-10-27T13:50:58Z"
+  finalizers:
+  - kubernetes.io/pvc-protection
+  name: redis-data
+  namespace: deeptutor
+  resourceVersion: "47858102"
+  uid: b0b33b5d-3d00-4726-aa5f-4694f16036c7
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: ceph-rbd-sc
+  volumeMode: Filesystem
+  volumeName: pvc-b0b33b5d-3d00-4726-aa5f-4694f16036c7
+status:
+  accessModes:
+  - ReadWriteOnce
+  capacity:
+    storage: 2Gi
+  phase: Bound

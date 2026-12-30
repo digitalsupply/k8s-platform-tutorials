@@ -1,0 +1,151 @@
+# Existing Redis inventory (read-only) — 2026-12-30T07:51:01Z
+
+## kubectl get deploy/svc/pvc
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                           SELECTOR
+redis   1/1     1            1           63d   redis        192.168.67.202:8443/deeptutor/redis:7.4-alpine   app=redis
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES           SELECTOR
+compassio-redis   1/1     1            1           77d   redis        redis:7-alpine   app=compassio-redis
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                                                 SELECTOR
+argocd-redis   1/1     1            1           346d   redis        ecr-public.aws.com/docker/library/redis:8.6.4-alpine   app.kubernetes.io/name=argocd-redis
+NAME    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+redis   ClusterIP   10.107.87.180   <none>        6379/TCP   63d   app=redis
+NAME    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+redis   ClusterIP   10.107.87.180   <none>        6379/TCP   63d   app=redis
+NAME              TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+compassio-redis   ClusterIP   10.103.220.157   <none>        6379/TCP   77d   app=compassio-redis
+NAME           TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE    SELECTOR
+argocd-redis   ClusterIP   10.101.231.211   <none>        6379/TCP   346d   app.kubernetes.io/instance=argocd,app.kubernetes.io/name=argocd-redis
+NAME         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+redis-data   Bound    pvc-b0b33b5d-3d00-4726-aa5f-4694f16036c7   2Gi        RWO            ceph-rbd-sc    <unset>                 63d   Filesystem
+
+## Pod -> node / image / start
+NAME                     READY   STATUS    RESTARTS      AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+redis-6d55d4bf49-5hfgj   1/1     Running   1 (22h ago)   15d   10.244.5.211   worker03   <none>           <none>
+NAME                               READY   STATUS    RESTARTS        AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+compassio-redis-8578484649-z5c59   1/1     Running   2 (6h37m ago)   15d   10.244.4.60   worker02   <none>           <none>
+NAME                            READY   STATUS    RESTARTS        AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+argocd-redis-6fd6d9bbdd-xhqsr   1/1     Running   2 (6h37m ago)   15d   10.244.5.231   worker03   <none>           <none>
+
+## deeptutor/redis: INFO server/memory/persistence/replication/clients + CONFIG
+redis_version:7.4.12
+redis_mode:standalone
+os:Linux 5.15.0-217-generic x86_64
+process_id:1
+tcp_port:6379
+uptime_in_seconds:23718
+config_file:
+--- memory ---
+used_memory_human:1012.84K
+used_memory_rss_human:8.91M
+used_memory_peak_human:18.31M
+maxmemory_human:400.00M
+maxmemory_policy:noeviction
+mem_fragmentation_ratio:9.35
+--- persistence ---
+loading:0
+rdb_last_bgsave_status:ok
+aof_enabled:1
+aof_last_bgrewrite_status:ok
+aof_last_write_status:ok
+--- replication ---
+role:master
+connected_slaves:0
+--- clients/keyspace ---
+connected_clients:1
+blocked_clients:0
+db0:keys=3,expires=0,avg_ttl=0,subexpiry=0
+3
+--- config ---
+maxmemory-policy
+noeviction
+tcp-backlog
+511
+save
+3600 1 300 100 60 10000
+appendonly
+yes
+maxmemory
+419430400
+appendfsync
+everysec
+
+## compassio/compassio-redis: INFO + CONFIG
+redis_version:7.4.12
+redis_mode:standalone
+os:Linux 5.15.0-208-generic x86_64
+process_id:1
+tcp_port:6379
+uptime_in_seconds:23805
+config_file:
+--- memory ---
+used_memory_human:1.11M
+used_memory_rss_human:4.40M
+used_memory_peak_human:1.15M
+maxmemory_human:384.00M
+maxmemory_policy:allkeys-lru
+mem_fragmentation_ratio:4.10
+--- persistence ---
+loading:0
+rdb_last_bgsave_status:ok
+aof_enabled:0
+aof_last_bgrewrite_status:ok
+aof_last_write_status:ok
+--- replication ---
+role:master
+connected_slaves:0
+--- clients/keyspace ---
+connected_clients:3
+blocked_clients:0
+db0:keys=2,expires=2,avg_ttl=494755,subexpiry=0
+2
+--- config ---
+appendfsync
+everysec
+maxmemory-policy
+allkeys-lru
+tcp-backlog
+511
+appendonly
+no
+maxmemory
+402653184
+save
+3600 1 300 100 60 10000
+
+## argocd/argocd-redis: INFO + CONFIG (auth via injected env, no password printed)
+redis_version:8.6.4
+redis_mode:standalone
+os:Linux 5.15.0-217-generic x86_64
+process_id:1
+tcp_port:6379
+uptime_in_seconds:23785
+--- memory ---
+used_memory_human:7.73M
+used_memory_rss_human:28.39M
+used_memory_peak_human:9.21M
+maxmemory_human:0B
+maxmemory_policy:noeviction
+mem_fragmentation_ratio:3.69
+--- persistence ---
+loading:0
+rdb_last_bgsave_status:ok
+aof_enabled:0
+--- replication ---
+role:master
+connected_slaves:0
+--- clients/keyspace ---
+connected_clients:6
+blocked_clients:0
+db0:keys=142,expires=142,avg_ttl=20304165,subexpiry=0
+142
+--- config ---
+save
+
+maxmemory-policy
+noeviction
+maxmemory
+0
+appendonly
+no
+tcp-backlog
+511

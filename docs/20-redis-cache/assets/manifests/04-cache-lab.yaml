@@ -1,0 +1,120 @@
+# Cache lab client app. Uses the stock python:3.12-alpine image and the code
+# ConfigMap (03-cache-lab-configmap.yaml) so no private registry is required.
+# - cache/hot/avalanche endpoints use Sentinel discovery (master_for equivalent)
+# - /pool/* uses a direct bounded pool (5 connections, 200ms wait timeout)
+#   pointed at the initial master redis-sentinel-0; run pool experiments before
+#   the Sentinel failover experiment (or update DIRECT_REDIS_HOST afterwards).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache-lab
+  namespace: redis-lab
+  labels:
+    app: cache-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cache-lab
+  template:
+    metadata:
+      labels:
+        app: cache-lab
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      containers:
+        - name: app
+          image: python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/app/app.py"]
+          env:
+            - name: PORT
+              value: "8080"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: password
+            - name: MASTER_NAME
+              value: mymaster
+            - name: SENTINEL_HOSTS
+              value: "sentinel-0.sentinel-headless.redis-lab.svc.cluster.local:26379,sentinel-1.sentinel-headless.redis-lab.svc.cluster.local:26379,sentinel-2.sentinel-headless.redis-lab.svc.cluster.local:26379"
+            - name: DIRECT_REDIS_HOST
+              value: "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local"
+            - name: DIRECT_REDIS_PORT
+              value: "6379"
+            - name: POOL_MAX_CONNECTIONS
+              value: "5"
+            - name: POOL_WAIT_TIMEOUT
+              value: "0.2"
+            - name: POOL_SOCKET_TIMEOUT
+              value: "1.5"
+            - name: DB_LATENCY_MS
+              value: "50"
+            - name: HOT_DB_LATENCY_MS
+              value: "150"
+            - name: BLOOM_BITS
+              value: "2000000"
+            - name: BLOOM_HASHES
+              value: "8"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 256Mi
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: cache-lab-code
+            items:
+              - key: app.py
+                path: app.py
+              - key: loadgen.py
+                path: loadgen.py
+              - key: seed_bigkeys.py
+                path: seed_bigkeys.py
+              - key: cluster_probe.py
+                path: cluster_probe.py
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache-lab
+  namespace: redis-lab
+  labels:
+    app: cache-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: cache-lab
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

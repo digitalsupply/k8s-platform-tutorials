@@ -1,0 +1,81 @@
+# Chaos Mesh NetworkChaos injection failure (2026-12-30) and pool-fault substitution
+
+## Node container runtime
+NAME       RUNTIME              ROLES
+m01        containerd://2.3.2   
+master01   containerd://2.3.2   
+master02   containerd://2.3.2   
+worker01   containerd://2.3.2   worker
+worker02   containerd://2.3.2   worker
+worker03   containerd://2.3.2   worker
+
+## chaos-daemon DaemonSet command (live, ArgoCD-managed platform-chaos-mesh)
+["/usr/local/bin/chaos-daemon","--runtime","docker","--http-port","31766","--grpc-port","31767","--pprof","--ca","/etc/chaos-daemon/cert/ca.crt","--cert","/etc/chaos-daemon/cert/tls.crt","--key","/etc/chaos-daemon/cert/tls.key","--runtime-socket-path","/host-run/docker.sock"]
+
+## chaos-daemon container runtime args in spec
+
+
+## Chaos Mesh NetworkChaos CR status excerpt (saved right after apply)
+  target:
+    mode: all
+    selector:
+      labelSelectors:
+        app: cache-lab
+      namespaces:
+      - redis-lab
+status:
+  conditions:
+  - status: "True"
+    type: Selected
+  - status: "False"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  - status: "False"
+    type: Paused
+  experiment:
+    containerRecords:
+    - events:
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+
+## chaos-daemon log excerpt (worker01, the node of redis-sentinel-0 and cache-lab; stack trace trimmed)
+2026-12-30T07:59:21.157Z	ERROR	chaos-daemon.daemon-server	chaosdaemon/server.go:187	error while getting PID	{"namespacedName": "redis-lab/redis-sentinel-0", "error": "expected docker:// but got container", "errorVerbose": "expected docker:// but got container\ngithub.com/chaos-mesh/chaos-mesh/pkg/chaosdaemon/crclients/docker.DockerClient.FormatContainerID\n\t/home/runner/work/chaos-mesh/chaos-mesh/pkg/chaosdaemon/crc
+2026-12-30T07:59:21.182Z	ERROR	chaos-daemon.daemon-server	chaosdaemon/server.go:187	error while getting PID	{"namespacedName": "redis-lab/cache-lab-56576c5c8-g5zhc", "error": "expected docker:// but got container", "errorVerbose": "expected docker:// but got container\ngithub.com/chaos-mesh/chaos-mesh/pkg/chaosdaemon/crclients/docker.DockerClient.FormatContainerID\n\t/home/runner/work/chaos-mesh/chaos-mesh/pkg/chaosd
+
+## Conclusion
+NetworkChaos failed to inject: chaos-daemon was started with --runtime docker and calls the docker client parser,
+but kubelet/pods use containerd (container IDs look like 'containerd://...'); FlushIPSets fails with
+'expected docker:// but got container'. PodChaos (pod-kill / pod-failure) still works through the Kubernetes API.
+Because the DaemonSet is ArgoCD-managed with selfHeal=true, the lab did not patch it; pool exhaustion was reproduced
+with a real server-side stall (redis-cli CLIENT PAUSE 1000 ALL / 2500 ALL) instead. The failed NetworkChaos run
+is preserved in assets/results/chaos/05-pool-during-failed-networkchaos.json.

@@ -1,0 +1,17 @@
+# Chaos Mesh experiment: kill the current Sentinel master pod once.
+# Target: redis-sentinel-0 (initial master, worker01).
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: redis-lab-kill-sentinel-master
+  namespace: redis-lab
+spec:
+  action: pod-kill
+  mode: one
+  gracePeriod: 0
+  selector:
+    namespaces:
+      - redis-lab
+    pods:
+      redis-lab:
+        - redis-sentinel-0

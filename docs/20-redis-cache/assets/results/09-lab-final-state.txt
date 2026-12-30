@@ -1,0 +1,44 @@
+# redis-lab final state before cleanup — 2026-12-30T08:14:31Z
+## pods
+NAME                         READY   STATUS      RESTARTS        AGE     IP             NODE       NOMINATED NODE   READINESS GATES
+cache-lab-7d555c8795-69hnh   1/1     Running     0               10m     10.244.3.138   worker01   <none>           <none>
+redis-cluster-0              1/1     Running     4 (8m22s ago)   9m42s   10.244.3.201   worker01   <none>           <none>
+redis-cluster-1              1/1     Running     0               25m     10.244.5.28    worker03   <none>           <none>
+redis-cluster-2              1/1     Running     0               25m     10.244.4.193   worker02   <none>           <none>
+redis-cluster-3              1/1     Running     0               25m     10.244.5.9     worker03   <none>           <none>
+redis-cluster-4              1/1     Running     0               25m     10.244.4.56    worker02   <none>           <none>
+redis-cluster-5              1/1     Running     0               25m     10.244.3.189   worker01   <none>           <none>
+redis-cluster-init-4vwn2     0/1     Completed   0               25m     10.244.3.101   worker01   <none>           <none>
+redis-sentinel-0             1/1     Running     0               12m     10.244.3.200   worker01   <none>           <none>
+redis-sentinel-1             1/1     Running     0               25m     10.244.4.200   worker02   <none>           <none>
+redis-sentinel-2             1/1     Running     0               25m     10.244.5.8     worker03   <none>           <none>
+sentinel-0                   1/1     Running     0               25m     10.244.3.116   worker01   <none>           <none>
+sentinel-1                   1/1     Running     0               25m     10.244.4.135   worker02   <none>           <none>
+sentinel-2                   1/1     Running     0               25m     10.244.5.147   worker03   <none>           <none>
+## chaos resources
+NAME                                                       AGE
+podchaos.chaos-mesh.org/redis-lab-failure-cluster-master   8m40s
+podchaos.chaos-mesh.org/redis-lab-kill-cluster-master      9m43s
+podchaos.chaos-mesh.org/redis-lab-kill-sentinel-master     12m
+## Sentinel master view
+Defaulted container "sentinel" out of: sentinel, init-sentinel-conf (init)
+10.244.4.200
+6379
+## Sentinel roles
+redis-sentinel-0: role:slave master_host:10.244.4.200 master_link_status:up 
+redis-sentinel-1: role:master 
+redis-sentinel-2: role:slave master_host:10.244.4.200 master_link_status:up 
+## Cluster state (from redis-cluster-1)
+cluster_state:ok
+cluster_slots_ok:16384
+cluster_known_nodes:6
+cluster_size:3
+f9a5e04638a34c9e533827d16d650f273b3353c8 10.244.3.201:6379@16379 slave 9924bc2ad44ca417699bd16a104d5c2da7597263 0 1798618470522 7 connected
+677f1af394dea9a29ea1620f1ee37b8e20b436e4 10.244.4.193:6379@16379 master - 0 1798618470000 3 connected 10923-16383
+9924bc2ad44ca417699bd16a104d5c2da7597263 10.244.4.56:6379@16379 master - 0 1798618470000 7 connected 0-5460
+84b0e26cefa4cf46385a855171f92550f6ae4fb8 10.244.5.9:6379@16379 slave 677f1af394dea9a29ea1620f1ee37b8e20b436e4 0 1798618471430 3 connected
+078cd98de4ed567eb427f37ab4e2e54c8b3e2253 10.244.5.28:6379@16379 myself,master - 0 0 2 connected 5461-10922
+a8bc7ee488183deb4ddbc15777e8cc5145c9dba1 10.244.3.189:6379@16379 slave 078cd98de4ed567eb427f37ab4e2e54c8b3e2253 0 1798618470421 2 connected
+## post-failover key in Sentinel and Cluster
+
+v-before-failover

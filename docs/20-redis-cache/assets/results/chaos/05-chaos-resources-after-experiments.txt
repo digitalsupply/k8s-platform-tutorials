@@ -1,0 +1,14 @@
+# Chaos resources in redis-lab after experiments — 2026-12-30T08:07:44Z
+NAME                                                       AGE
+podchaos.chaos-mesh.org/redis-lab-failure-cluster-master   113s
+podchaos.chaos-mesh.org/redis-lab-kill-cluster-master      2m56s
+podchaos.chaos-mesh.org/redis-lab-kill-sentinel-master     5m33s
+
+## PodChaos statuses
+NAME                               ACTION        DURATION   PHASE    INJECTED
+redis-lab-failure-cluster-master   pod-failure   20s        <none>   1
+redis-lab-kill-cluster-master      pod-kill      <none>     <none>   1
+redis-lab-kill-sentinel-master     pod-kill      <none>     <none>   1
+
+## NetworkChaos status
+NAME   ACTION   PHASE

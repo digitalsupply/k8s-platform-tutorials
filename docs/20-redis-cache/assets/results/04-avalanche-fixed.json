@@ -1,0 +1,47 @@
+{
+  "experiment": "cache_avalanche",
+  "policy": "fixed",
+  "count": 200,
+  "base_ttl": 3.0,
+  "jitter": 3.0,
+  "wait_s": 3.6,
+  "preload": {
+    "policy": "fixed",
+    "count": 200,
+    "base_ttl": 3.0,
+    "jitter": 3.0,
+    "ttl_min": 3.0,
+    "ttl_max": 3.0,
+    "ttl_buckets": {
+      "3": 200
+    }
+  },
+  "wall_ms": 286.716,
+  "http_status": {
+    "200": 200
+  },
+  "sources": {
+    "db": 200
+  },
+  "latency_ms": {
+    "count": 200,
+    "avg_ms": 58.741,
+    "p50_ms": 54.221,
+    "p95_ms": 79.122,
+    "p99_ms": 89.227,
+    "max_ms": 95.945
+  },
+  "counters": {
+    "requests": 200,
+    "cache_misses": 200,
+    "db_calls": 200
+  },
+  "app_latency_ms": {
+    "samples": 200,
+    "avg": 53.128,
+    "p50": 51.997,
+    "p95": 57.821,
+    "p99": 62.295,
+    "max": 68.027
+  }
+}

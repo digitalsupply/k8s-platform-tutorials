@@ -1,0 +1,41 @@
+{
+  "experiment": "connection_pool",
+  "phase": "recovery-after-pause",
+  "count": 500,
+  "concurrency": 50,
+  "wall_ms": 351.002,
+  "http_status": {
+    "200": 500
+  },
+  "latency_ms": {
+    "count": 500,
+    "avg_ms": 30.603,
+    "p50_ms": 22.135,
+    "p95_ms": 102.977,
+    "p99_ms": 152.866,
+    "max_ms": 222.616
+  },
+  "error_messages": {},
+  "counters": {
+    "pool_requests": 500,
+    "pool_success": 500
+  },
+  "app_latency_ms": {
+    "samples": 500,
+    "avg": 21.209,
+    "p50": 12.116,
+    "p95": 74.73,
+    "p99": 128.271,
+    "max": 162.368
+  },
+  "pool": {
+    "max_connections": 5,
+    "wait_timeout_s": 0.2,
+    "created_connections": 5,
+    "in_use": 0,
+    "available": 5,
+    "socket_timeout_s": 1.5,
+    "direct_host": "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local",
+    "direct_port": 6379
+  }
+}

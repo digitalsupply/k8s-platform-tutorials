@@ -1,0 +1,209 @@
+# Redis Cluster lab: 6 nodes = 3 masters + 3 replicas, 16384 slots.
+# Each pod persists nodes.conf on its own PVC and announces its current pod IP,
+# so a killed pod keeps the same cluster node ID after restart.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-cluster-headless
+  namespace: redis-lab
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: redis-cluster
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+    - name: cluster-bus
+      port: 16379
+      targetPort: 16379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-cluster
+  namespace: redis-lab
+  labels:
+    app: redis-cluster
+spec:
+  serviceName: redis-cluster-headless
+  replicas: 6
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: redis-cluster
+  template:
+    metadata:
+      labels:
+        app: redis-cluster
+    spec:
+      terminationGracePeriodSeconds: 10
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: redis-cluster
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              exec redis-server \
+                --port 6379 --bind 0.0.0.0 --protected-mode no \
+                --cluster-enabled yes --cluster-config-file /data/nodes.conf \
+                --cluster-node-timeout 5000 \
+                --cluster-announce-ip "$POD_IP" \
+                --cluster-announce-port 6379 --cluster-announce-bus-port 16379 \
+                --cluster-require-full-coverage no \
+                --requirepass "$REDIS_PASSWORD" --masterauth "$REDIS_PASSWORD" \
+                --appendonly no --save "" --dir /data \
+                --maxmemory 200mb --maxmemory-policy noeviction \
+                --slowlog-log-slower-than 10000 --slowlog-max-len 256 \
+                --tcp-keepalive 60
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: password
+          ports:
+            - name: redis
+              containerPort: 6379
+            - name: cluster-bus
+              containerPort: 16379
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h 127.0.0.1 -p 6379 PING | grep -q PONG
+            initialDelaySeconds: 3
+            periodSeconds: 3
+            timeoutSeconds: 2
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h 127.0.0.1 -p 6379 PING | grep -q PONG
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: nfs-sc
+        resources:
+          requests:
+            storage: 128Mi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: redis-cluster-init
+  namespace: redis-lab
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: redis:7.4-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: password
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              HOSTS="
+              redis-cluster-0.redis-cluster-headless.redis-lab.svc.cluster.local:6379
+              redis-cluster-1.redis-cluster-headless.redis-lab.svc.cluster.local:6379
+              redis-cluster-2.redis-cluster-headless.redis-lab.svc.cluster.local:6379
+              redis-cluster-3.redis-cluster-headless.redis-lab.svc.cluster.local:6379
+              redis-cluster-4.redis-cluster-headless.redis-lab.svc.cluster.local:6379
+              redis-cluster-5.redis-cluster-headless.redis-lab.svc.cluster.local:6379
+              "
+              cli() {
+                redis-cli -a "$REDIS_PASSWORD" --no-auth-warning "$@"
+              }
+              echo "waiting for 6 redis-cluster pods..."
+              for h in $HOSTS; do
+                host="${h%:*}"
+                until cli -h "$host" PING 2>/dev/null | grep -q PONG; do
+                  sleep 2
+                done
+                echo "up: $host"
+              done
+
+              first="$(echo "$HOSTS" | awk 'NF{print; exit}')"
+              first_host="${first%:*}"
+              state="$(cli -h "$first_host" CLUSTER INFO | tr -d '\r' | awk -F: '/^cluster_state:/{print $2}')"
+              known="$(cli -h "$first_host" CLUSTER INFO | tr -d '\r' | awk -F: '/^cluster_known_nodes:/{print $2}')"
+              echo "before init: cluster_state=$state cluster_known_nodes=$known"
+              if [ "$state" = "ok" ]; then
+                echo "cluster already initialized; nothing to do"
+                exit 0
+              fi
+              if [ "$known" != "1" ]; then
+                echo "cluster has known nodes=$known but state=$state; refusing automatic re-create"
+                exit 1
+              fi
+
+              echo "creating 3 masters + 3 replicas..."
+              redis-cli -a "$REDIS_PASSWORD" --no-auth-warning \
+                --cluster create $HOSTS --cluster-replicas 1 --cluster-yes
+
+              for i in $(seq 1 60); do
+                state="$(cli -h "$first_host" CLUSTER INFO | tr -d '\r' | awk -F: '/^cluster_state:/{print $2}')"
+                if [ "$state" = "ok" ]; then break; fi
+                sleep 2
+              done
+              echo "final cluster_state=$state"
+              cli -h "$first_host" CLUSTER INFO
+              cli -h "$first_host" CLUSTER NODES
+              test "$state" = "ok"

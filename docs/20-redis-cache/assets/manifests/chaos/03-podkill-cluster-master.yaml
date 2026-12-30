@@ -1,0 +1,19 @@
+# Chaos Mesh experiment: kill Redis Cluster master redis-cluster-0
+# (slots 0-5460, worker01). Its replica redis-cluster-4 (worker02) should be
+# promoted after cluster-node-timeout=5000ms; the restarted pod rejoins as a
+# replica using its PVC-persisted nodes.conf and the same node ID.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: redis-lab-kill-cluster-master
+  namespace: redis-lab
+spec:
+  action: pod-kill
+  mode: one
+  gracePeriod: 0
+  selector:
+    namespaces:
+      - redis-lab
+    pods:
+      redis-lab:
+        - redis-cluster-0

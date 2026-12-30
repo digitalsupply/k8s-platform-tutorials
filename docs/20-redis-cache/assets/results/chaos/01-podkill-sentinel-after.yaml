@@ -1,0 +1,45 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"chaos-mesh.org/v1alpha1","kind":"PodChaos","metadata":{"annotations":{},"name":"redis-lab-kill-sentinel-master","namespace":"redis-lab"},"spec":{"action":"pod-kill","gracePeriod":0,"mode":"one","selector":{"namespaces":["redis-lab"],"pods":{"redis-lab":["redis-sentinel-0"]}}}}
+  creationTimestamp: "2026-12-30T08:02:11Z"
+  finalizers:
+  - chaos-mesh/records
+  generation: 5
+  name: redis-lab-kill-sentinel-master
+  namespace: redis-lab
+  resourceVersion: "114127737"
+  uid: 393e4bc3-c5a8-4b32-aea0-b3d6aa0d7644
+spec:
+  action: pod-kill
+  mode: one
+  selector:
+    namespaces:
+    - redis-lab
+    pods:
+      redis-lab:
+      - redis-sentinel-0
+status:
+  conditions:
+  - status: "False"
+    type: Paused
+  - status: "True"
+    type: Selected
+  - status: "True"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  experiment:
+    containerRecords:
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-30T08:02:11Z"
+        type: Succeeded
+      id: redis-lab/redis-sentinel-0
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .
+    desiredPhase: Run

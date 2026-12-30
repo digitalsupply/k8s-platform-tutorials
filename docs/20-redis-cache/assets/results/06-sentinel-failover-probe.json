@@ -1,0 +1,74 @@
+{
+  "experiment": "availability_probe",
+  "duration_s": 45.0,
+  "interval_s": 0.2,
+  "requests": 220,
+  "ok": 198,
+  "errors": 22,
+  "error_rate": 0.1,
+  "first_error": {
+    "at_s": 3.14,
+    "status": 500,
+    "error": "connection closed by server"
+  },
+  "error_samples": [
+    {
+      "at_s": 3.14,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 3.346,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 3.551,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 3.756,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 3.962,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 4.167,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 4.372,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 4.578,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 4.783,
+      "status": 500,
+      "error": "connection closed by server"
+    },
+    {
+      "at_s": 4.99,
+      "status": 500,
+      "error": "connection closed by server"
+    }
+  ],
+  "latency_ms": {
+    "count": 220,
+    "avg_ms": 5.134,
+    "p50_ms": 1.695,
+    "p95_ms": 5.491,
+    "p99_ms": 46.748,
+    "max_ms": 556.3
+  }
+}

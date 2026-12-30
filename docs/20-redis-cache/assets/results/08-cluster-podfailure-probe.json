@@ -1,0 +1,110 @@
+{
+  "experiment": "cluster_failover_probe",
+  "key": "lab:key:3",
+  "seed": "redis-cluster-1.redis-cluster-headless.redis-lab.svc.cluster.local:6379",
+  "duration_s": 32.0,
+  "interval_s": 0.1,
+  "requests": 316,
+  "ok": 238,
+  "errors": 78,
+  "error_rate": 0.2468,
+  "error_classes": {
+    "ok": 238,
+    "connection closed by server": 1,
+    "connection_refused": 77
+  },
+  "first_error": {
+    "at_s": 2.026,
+    "status": "error",
+    "error": "connection closed by server",
+    "latency_ms": 0.807
+  },
+  "last_error": {
+    "at_s": 9.82,
+    "status": "error",
+    "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+    "latency_ms": 1.414
+  },
+  "error_samples": [
+    {
+      "at_s": 2.026,
+      "status": "error",
+      "error": "connection closed by server",
+      "latency_ms": 0.807
+    },
+    {
+      "at_s": 2.127,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.713
+    },
+    {
+      "at_s": 2.228,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.826
+    },
+    {
+      "at_s": 2.329,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.827
+    },
+    {
+      "at_s": 2.43,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.734
+    },
+    {
+      "at_s": 2.531,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.735
+    },
+    {
+      "at_s": 2.632,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.938
+    },
+    {
+      "at_s": 2.733,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.69
+    },
+    {
+      "at_s": 2.834,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.723
+    },
+    {
+      "at_s": 2.935,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.906
+    },
+    {
+      "at_s": 3.036,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.823
+    },
+    {
+      "at_s": 3.137,
+      "status": "error",
+      "error": "connect 10.244.3.201:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 0.781
+    }
+  ],
+  "latency_ms": {
+    "count": 316,
+    "avg_ms": 1.17,
+    "p50_ms": 0.988,
+    "p95_ms": 1.816,
+    "p99_ms": 4.635,
+    "max_ms": 9.108
+  }
+}

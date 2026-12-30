@@ -1,0 +1,23 @@
+# Existing Redis read-only re-check after lab experiments — 2026-12-30T08:14:30Z
+## Deployments
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                           SELECTOR
+redis   1/1     1            1           63d   redis        192.168.67.202:8443/deeptutor/redis:7.4-alpine   app=redis
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES           SELECTOR
+compassio-redis   1/1     1            1           77d   redis        redis:7-alpine   app=compassio-redis
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                                                 SELECTOR
+argocd-redis   1/1     1            1           346d   redis        ecr-public.aws.com/docker/library/redis:8.6.4-alpine   app.kubernetes.io/name=argocd-redis
+
+## deeptutor/redis
+role:master
+connected_slaves:0
+3
+
+## compassio/compassio-redis
+role:master
+connected_slaves:0
+3
+
+## argocd/argocd-redis
+role:master
+connected_slaves:0
+140

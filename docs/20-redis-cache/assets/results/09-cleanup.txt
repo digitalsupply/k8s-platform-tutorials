@@ -1,0 +1,14 @@
+== deleting Chaos CRs in redis-lab (ignore if none) ==
+podchaos.chaos-mesh.org "redis-lab-failure-cluster-master" deleted from redis-lab namespace
+podchaos.chaos-mesh.org "redis-lab-kill-cluster-master" deleted from redis-lab namespace
+podchaos.chaos-mesh.org "redis-lab-kill-sentinel-master" deleted from redis-lab namespace
+== deleting namespace redis-lab ==
+namespace "redis-lab" deleted
+namespace redis-lab deleted.
+== existing Redis instances still present (read-only check) ==
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                           SELECTOR
+redis   1/1     1            1           63d   redis        192.168.67.202:8443/deeptutor/redis:7.4-alpine   app=redis
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES           SELECTOR
+compassio-redis   1/1     1            1           77d   redis        redis:7-alpine   app=compassio-redis
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                                                 SELECTOR
+argocd-redis   1/1     1            1           346d   redis        ecr-public.aws.com/docker/library/redis:8.6.4-alpine   app.kubernetes.io/name=argocd-redis

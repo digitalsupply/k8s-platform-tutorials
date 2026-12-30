@@ -1,0 +1,32 @@
+# redis-cli --bigkeys on master redis-sentinel-1 — 2026-12-30T08:03:52Z
+## command: REDISCLI_AUTH=<redacted> redis-cli --bigkeys
+
+# Scanning the entire keyspace to find biggest keys as well as
+# average sizes per key type.  You can use -i 0.1 to sleep 0.1 sec
+# per 100 SCAN commands (not usually needed).
+
+[00.00%] Biggest string found so far "lab:small:19733" with 17 bytes
+[06.07%] Biggest set    found so far "lab:big:set" with 50000 members
+[27.24%] Biggest hash   found so far "lab:big:hash" with 50000 fields
+[55.90%] Biggest string found so far "lab:big:string" with 1048576 bytes
+[64.78%] Biggest zset   found so far "lab:big:zset" with 50000 members
+[77.66%] Biggest list   found so far "lab:big:list" with 100000 items
+
+-------- summary -------
+
+Sampled 20005 keys in the keyspace!
+Total key length in bytes is 288951 (avg len 14.44)
+
+Biggest   list found "lab:big:list" has 100000 items
+Biggest   hash found "lab:big:hash" has 50000 fields
+Biggest string found "lab:big:string" has 1048576 bytes
+Biggest    set found "lab:big:set" has 50000 members
+Biggest   zset found "lab:big:zset" has 50000 members
+
+1 lists with 100000 items (00.00% of keys, avg size 100000.00)
+1 hashs with 50000 fields (00.00% of keys, avg size 50000.00)
+0 streams with 0 entries (00.00% of keys, avg size 0.00)
+20001 strings with 1377466 bytes (99.98% of keys, avg size 68.87)
+1 sets with 50000 members (00.00% of keys, avg size 50000.00)
+1 zsets with 50000 members (00.00% of keys, avg size 50000.00)
+## host-measured wall time (includes kubectl exec overhead): 2109 ms

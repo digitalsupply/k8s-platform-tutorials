@@ -1,0 +1,112 @@
+{
+  "experiment": "cluster_failover_probe",
+  "key": "lab:key:3",
+  "seed": "redis-cluster-1.redis-cluster-headless.redis-lab.svc.cluster.local:6379",
+  "duration_s": 35.0,
+  "interval_s": 0.1,
+  "requests": 336,
+  "ok": 19,
+  "errors": 317,
+  "error_rate": 0.9435,
+  "error_classes": {
+    "ok": 19,
+    "connection closed by server": 1,
+    "connection_refused": 3,
+    "clusterdown": 16,
+    "unexpected_value": 297
+  },
+  "first_error": {
+    "at_s": 1.929,
+    "status": "error",
+    "error": "connection closed by server",
+    "latency_ms": 1.463
+  },
+  "last_error": {
+    "at_s": 34.936,
+    "status": "unexpected_value",
+    "error": "None",
+    "latency_ms": 0.923
+  },
+  "error_samples": [
+    {
+      "at_s": 1.929,
+      "status": "error",
+      "error": "connection closed by server",
+      "latency_ms": 1.463
+    },
+    {
+      "at_s": 2.03,
+      "status": "error",
+      "error": "connect 10.244.3.10:6379 failed: [Errno 111] Connection refused",
+      "latency_ms": 1.081
+    },
+    {
+      "at_s": 2.632,
+      "status": "error",
+      "error": "connect 10.244.3.10:6379 failed: timed out",
+      "latency_ms": 501.796
+    },
+    {
+      "at_s": 3.233,
+      "status": "error",
+      "error": "connect 10.244.3.10:6379 failed: timed out",
+      "latency_ms": 501.18
+    },
+    {
+      "at_s": 3.335,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 1.681
+    },
+    {
+      "at_s": 3.437,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 1.45
+    },
+    {
+      "at_s": 3.538,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 1.375
+    },
+    {
+      "at_s": 3.64,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 1.996
+    },
+    {
+      "at_s": 3.743,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 2.156
+    },
+    {
+      "at_s": 3.844,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 1.388
+    },
+    {
+      "at_s": 3.946,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 1.234
+    },
+    {
+      "at_s": 4.048,
+      "status": "error",
+      "error": "CLUSTERDOWN The cluster is down",
+      "latency_ms": 1.698
+    }
+  ],
+  "latency_ms": {
+    "count": 336,
+    "avg_ms": 4.11,
+    "p50_ms": 0.936,
+    "p95_ms": 1.676,
+    "p99_ms": 5.861,
+    "max_ms": 501.796
+  }
+}

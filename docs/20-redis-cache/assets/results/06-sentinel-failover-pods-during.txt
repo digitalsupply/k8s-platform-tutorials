@@ -1,0 +1,3 @@
+redis-sentinel-0            0/1     Running     0          2s     10.244.3.200   worker01   <none>           <none>
+redis-sentinel-1            1/1     Running     0          13m    10.244.4.200   worker02   <none>           <none>
+redis-sentinel-2            1/1     Running     0          13m    10.244.5.8     worker03   <none>           <none>

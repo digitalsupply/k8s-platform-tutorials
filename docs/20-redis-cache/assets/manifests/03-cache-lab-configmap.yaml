@@ -1,0 +1,1482 @@
+apiVersion: v1
+data:
+  app.py: |
+    #!/usr/bin/env python3
+    """
+    Redis cache lab application (pure Python standard library, no pip packages).
+
+    Why no redis-py: the lab image can be the stock python:3.12-alpine image and the
+    code can be shipped in a ConfigMap. The tiny RESP client + blocking pool below is
+    deliberately explicit so that connection-pool exhaustion is observable rather
+    than hidden inside a library.
+
+    Endpoints (all return JSON):
+      GET  /healthz
+      POST /reset?flush=0|1
+      GET  /stats
+      POST /bloom/build?n=100000
+      GET  /cache/<key>?strategy=naive|null|bloom&ttl=60
+      GET  /hot?strategy=naive|mutex|logical&ttl=2&logical_ttl=2&physical_ttl=600
+      POST /avalanche/preload?policy=fixed|jitter&count=500&base_ttl=6&jitter=5
+      GET  /pool/ping?key=pool:key
+      GET  /pool/stats
+    """
+    import hashlib
+    import json
+    import os
+    import random
+    import re
+    import socket
+    import threading
+    import time
+    import traceback
+    from collections import defaultdict
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import parse_qs, urlparse
+
+    REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "RedisLabPass2026")
+    SENTINEL_HOSTS = os.getenv(
+        "SENTINEL_HOSTS",
+        "sentinel-0.sentinel-headless.redis-lab.svc.cluster.local:26379,"
+        "sentinel-1.sentinel-headless.redis-lab.svc.cluster.local:26379,"
+        "sentinel-2.sentinel-headless.redis-lab.svc.cluster.local:26379",
+    )
+    MASTER_NAME = os.getenv("MASTER_NAME", "mymaster")
+    DIRECT_HOST = os.getenv(
+        "DIRECT_REDIS_HOST",
+        "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local",
+    )
+    DIRECT_PORT = int(os.getenv("DIRECT_REDIS_PORT", "6379"))
+    POOL_MAX = int(os.getenv("POOL_MAX_CONNECTIONS", "5"))
+    POOL_WAIT_TIMEOUT = float(os.getenv("POOL_WAIT_TIMEOUT", "0.2"))
+    POOL_SOCKET_TIMEOUT = float(os.getenv("POOL_SOCKET_TIMEOUT", "1.5"))
+    DB_LATENCY_MS = float(os.getenv("DB_LATENCY_MS", "50"))
+    HOT_DB_LATENCY_MS = float(os.getenv("HOT_DB_LATENCY_MS", "150"))
+    BLOOM_BITS = int(os.getenv("BLOOM_BITS", "2000000"))
+    BLOOM_HASHES = int(os.getenv("BLOOM_HASHES", "8"))
+    BLOOM_KEY = "lab:bloom:users"
+    HOT_CACHE_KEY = "lab:hot:product:1"
+    HOT_LOCK_KEY = "lab:lock:hot:product:1"
+    NULL_SENTINEL = "__LAB_NULL__"
+
+
+    # ---------------------------------------------------------------------------
+    # Minimal RESP2 client
+    # ---------------------------------------------------------------------------
+    class RedisError(Exception):
+        pass
+
+
+    class RedisConnectionError(RedisError):
+        pass
+
+
+    class RedisTimeoutError(RedisError):
+        pass
+
+
+    class PoolTimeoutError(RedisError):
+        pass
+
+
+    def encode_command(*args):
+        parts = [b"*%d\r\n" % len(args)]
+        for arg in args:
+            if isinstance(arg, bytes):
+                raw = arg
+            elif isinstance(arg, str):
+                raw = arg.encode()
+            else:
+                raw = str(arg).encode()
+            parts.append(b"$%d\r\n%s\r\n" % (len(raw), raw))
+        return b"".join(parts)
+
+
+    class RespConnection:
+        def __init__(self, host, port, password=None, socket_timeout=5.0, connect_timeout=0.5, client_name=None):
+            try:
+                self.sock = socket.create_connection((host, int(port)), timeout=connect_timeout)
+            except OSError as exc:
+                raise RedisConnectionError(f"connect {host}:{port} failed: {exc}") from exc
+            self.host = host
+            self.port = int(port)
+            self.sock.settimeout(socket_timeout)
+            self.rfile = self.sock.makefile("rb")
+            if password:
+                self.command("AUTH", password)
+            if client_name:
+                try:
+                    self.command("CLIENT", "SETNAME", client_name)
+                except RedisError:
+                    pass
+
+        def _read_reply(self):
+            line = self.rfile.readline()
+            if not line:
+                raise RedisConnectionError("connection closed by server")
+            prefix = line[:1]
+            body = line[1:-2]
+            if prefix == b"+":
+                return body.decode()
+            if prefix == b"-":
+                raise RedisError(body.decode())
+            if prefix == b":":
+                return int(body)
+            if prefix == b"$":
+                length = int(body)
+                if length == -1:
+                    return None
+                data = self.rfile.read(length + 2)
+                return data[:-2]
+            if prefix == b"*":
+                length = int(body)
+                if length == -1:
+                    return None
+                return [self._read_reply() for _ in range(length)]
+            raise RedisError(f"unexpected RESP prefix: {line!r}")
+
+        def _read(self):
+            try:
+                return self._read_reply()
+            except socket.timeout as exc:
+                raise RedisTimeoutError("Timeout reading from socket") from exc
+            except OSError as exc:
+                raise RedisConnectionError(f"socket error: {exc}") from exc
+
+        def command(self, *args):
+            try:
+                self.sock.sendall(encode_command(*args))
+            except socket.timeout as exc:
+                raise RedisTimeoutError("Timeout writing to socket") from exc
+            except OSError as exc:
+                raise RedisConnectionError(f"socket error: {exc}") from exc
+            return self._read()
+
+        def pipeline(self, commands):
+            payload = b"".join(encode_command(*cmd) for cmd in commands)
+            try:
+                self.sock.sendall(payload)
+            except OSError as exc:
+                raise RedisConnectionError(f"socket error: {exc}") from exc
+            return [self._read() for _ in commands]
+
+        def close(self):
+            try:
+                self.rfile.close()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                self.sock.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+    class ConnectionPool:
+        """Bounded blocking pool: max connections, wait timeout, socket timeout."""
+
+        def __init__(self, factory, max_connections, wait_timeout):
+            self.factory = factory
+            self.max_connections = int(max_connections)
+            self.wait_timeout = float(wait_timeout)
+            self._idle = []
+            self._created = 0
+            self._in_use = 0
+            self._cond = threading.Condition()
+
+        def acquire(self):
+            deadline = time.monotonic() + self.wait_timeout
+            create = False
+            with self._cond:
+                while True:
+                    if self._idle:
+                        conn = self._idle.pop()
+                        self._in_use += 1
+                        return conn
+                    if self._created < self.max_connections:
+                        self._created += 1
+                        create = True
+                        break
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise PoolTimeoutError("No connection available.")
+                    self._cond.wait(remaining)
+            if create:
+                try:
+                    conn = self.factory()
+                except Exception:
+                    with self._cond:
+                        self._created -= 1
+                        self._cond.notify()
+                    raise
+                with self._cond:
+                    self._in_use += 1
+                    return conn
+
+        def release(self, conn, broken=False):
+            with self._cond:
+                self._in_use -= 1
+                if broken:
+                    self._created -= 1
+                    conn.close()
+                else:
+                    self._idle.append(conn)
+                self._cond.notify()
+
+        def execute(self, *args):
+            conn = self.acquire()
+            broken = False
+            try:
+                return conn.command(*args)
+            except (RedisConnectionError, RedisTimeoutError):
+                broken = True
+                raise
+            finally:
+                self.release(conn, broken)
+
+        def snapshot(self):
+            with self._cond:
+                return {
+                    "max_connections": self.max_connections,
+                    "wait_timeout_s": self.wait_timeout,
+                    "created_connections": self._created,
+                    "in_use": self._in_use,
+                    "available": len(self._idle),
+                }
+
+
+    class SentinelClient:
+        """Sentinel-aware client with a bounded pool and master rediscovery."""
+
+        def __init__(
+            self,
+            sentinels,
+            master_name,
+            password,
+            max_connections=64,
+            wait_timeout=5.0,
+            socket_timeout=5.0,
+        ):
+            self.sentinels = sentinels
+            self.master_name = master_name
+            self.password = password
+            self.socket_timeout = socket_timeout
+            self._master = None
+            self._master_lock = threading.Lock()
+            self.pool = ConnectionPool(self._make_connection, max_connections, wait_timeout)
+
+        def _query_sentinels(self):
+            errors = []
+            for host, port in self.sentinels:
+                try:
+                    conn = RespConnection(
+                        host,
+                        port,
+                        self.password,
+                        socket_timeout=1.0,
+                        connect_timeout=0.5,
+                        client_name="cache-lab-sentinel-discovery",
+                    )
+                    try:
+                        res = conn.command("SENTINEL", "get-master-addr-by-name", self.master_name)
+                    finally:
+                        conn.close()
+                    if res and len(res) >= 2 and res[0]:
+                        return res[0].decode(), int(res[1])
+                    errors.append(f"{host}:{port}: empty master reply")
+                except Exception as exc:  # noqa: BLE001
+                    errors.append(f"{host}:{port}: {exc}")
+            raise RedisConnectionError("no sentinel available: " + "; ".join(errors))
+
+        def discover_master(self, refresh=False):
+            with self._master_lock:
+                if self._master is None or refresh:
+                    self._master = self._query_sentinels()
+                return self._master
+
+        def current_master(self):
+            try:
+                host, port = self.discover_master()
+                return {"host": host, "port": port}
+            except Exception as exc:  # noqa: BLE001
+                return {"error": str(exc)}
+
+        def _make_connection(self):
+            host, port = self.discover_master()
+            return RespConnection(
+                host,
+                port,
+                self.password,
+                socket_timeout=self.socket_timeout,
+                connect_timeout=0.5,
+                client_name="cache-lab-sentinel",
+            )
+
+        def _run_with_retry(self, func):
+            last_exc = None
+            for attempt in range(2):
+                conn = None
+                broken = False
+                try:
+                    conn = self.pool.acquire()
+                    return func(conn)
+                except (RedisConnectionError, RedisTimeoutError) as exc:
+                    last_exc = exc
+                    broken = True
+                    try:
+                        self.discover_master(refresh=True)
+                    except Exception:  # noqa: BLE001
+                        pass
+                except RedisError as exc:
+                    msg = str(exc)
+                    if "READONLY" in msg or "MASTERDOWN" in msg:
+                        last_exc = exc
+                        try:
+                            self.discover_master(refresh=True)
+                        except Exception:  # noqa: BLE001
+                            pass
+                    else:
+                        raise
+                finally:
+                    if conn is not None:
+                        self.pool.release(conn, broken)
+                if attempt == 1:
+                    raise last_exc
+            raise last_exc or RedisError("command failed")
+
+        def execute(self, *args):
+            return self._run_with_retry(lambda conn: conn.command(*args))
+
+        def pipeline(self, commands):
+            return self._run_with_retry(lambda conn: conn.pipeline(commands))
+
+
+    def parse_hosts(raw):
+        hosts = []
+        for item in raw.split(","):
+            item = item.strip()
+            if not item:
+                continue
+            host, _, port = item.partition(":")
+            hosts.append((host, int(port or "26379")))
+        return hosts
+
+
+    # ---------------------------------------------------------------------------
+    # Global state / stats
+    # ---------------------------------------------------------------------------
+    _lock = threading.Lock()
+    _stats = defaultdict(int)
+    _latencies = []
+    _MAX_LATENCY_SAMPLES = 50000
+
+
+    def inc(name, n=1):
+        with _lock:
+            _stats[name] += n
+
+
+    def record_latency(ms):
+        with _lock:
+            if len(_latencies) < _MAX_LATENCY_SAMPLES:
+                _latencies.append(round(ms, 3))
+
+
+    def reset_stats():
+        with _lock:
+            _stats.clear()
+            _latencies.clear()
+
+
+    def percentile(sorted_vals, p):
+        if not sorted_vals:
+            return None
+        k = (len(sorted_vals) - 1) * p
+        f = int(k)
+        c = min(f + 1, len(sorted_vals) - 1)
+        if f == c:
+            return round(sorted_vals[f], 3)
+        return round(sorted_vals[f] + (sorted_vals[c] - sorted_vals[f]) * (k - f), 3)
+
+
+    sentinel_client = SentinelClient(
+        parse_hosts(SENTINEL_HOSTS), MASTER_NAME, REDIS_PASSWORD, max_connections=64, socket_timeout=5.0
+    )
+    cache_client = sentinel_client
+
+    direct_pool = ConnectionPool(
+        factory=lambda: RespConnection(
+            DIRECT_HOST,
+            DIRECT_PORT,
+            REDIS_PASSWORD,
+            socket_timeout=POOL_SOCKET_TIMEOUT,
+            connect_timeout=0.5,
+            client_name="cache-lab-pool",
+        ),
+        max_connections=POOL_MAX,
+        wait_timeout=POOL_WAIT_TIMEOUT,
+    )
+
+
+    def pool_snapshot():
+        snap = direct_pool.snapshot()
+        snap.update(
+            {
+                "socket_timeout_s": POOL_SOCKET_TIMEOUT,
+                "direct_host": DIRECT_HOST,
+                "direct_port": DIRECT_PORT,
+            }
+        )
+        return snap
+
+
+    def stats_snapshot():
+        with _lock:
+            st = dict(_stats)
+            vals = sorted(_latencies)
+        return {
+            "counters": st,
+            "latency_ms": {
+                "samples": len(vals),
+                "avg": round(sum(vals) / len(vals), 3) if vals else None,
+                "p50": percentile(vals, 0.50),
+                "p95": percentile(vals, 0.95),
+                "p99": percentile(vals, 0.99),
+                "max": round(vals[-1], 3) if vals else None,
+            },
+            "redis_master": sentinel_client.current_master(),
+            "pool": pool_snapshot(),
+        }
+
+
+    # ---------------------------------------------------------------------------
+    # Fake DB layer
+    # ---------------------------------------------------------------------------
+    _ID_RE = re.compile(r"(\d+)$")
+
+
+    def key_numeric_id(key):
+        m = _ID_RE.search(key)
+        return int(m.group(1)) if m else None
+
+
+    def db_lookup(key, latency_ms=None):
+        if latency_ms is None:
+            latency_ms = DB_LATENCY_MS
+        if latency_ms > 0:
+            time.sleep(latency_ms / 1000.0)
+        inc("db_calls")
+        if key.startswith("hot:"):
+            return {"id": key, "name": "hot-product", "price": 99.0}
+        num = key_numeric_id(key)
+        if num is not None and 1 <= num <= 100000:
+            return {"id": num, "name": f"user-{num}"}
+        return None
+
+
+    # ---------------------------------------------------------------------------
+    # Redis bitmap Bloom filter
+    # ---------------------------------------------------------------------------
+    def bloom_positions(key):
+        digest = hashlib.blake2b(key.encode(), digest_size=16).digest()
+        h1 = int.from_bytes(digest[:8], "big")
+        h2 = int.from_bytes(digest[8:], "big")
+        return [(h1 + i * h2) % BLOOM_BITS for i in range(BLOOM_HASHES)]
+
+
+    def bloom_build(n):
+        started = time.time()
+        cache_client.execute("DEL", BLOOM_KEY)
+        cmds = []
+        for i in range(1, n + 1):
+            key = f"cache:{i}"
+            for pos in bloom_positions(key):
+                cmds.append(("SETBIT", BLOOM_KEY, pos, 1))
+            if len(cmds) >= 1600:
+                cache_client.pipeline(cmds)
+                cmds = []
+        if cmds:
+            cache_client.pipeline(cmds)
+        return {
+            "built": n,
+            "bits": BLOOM_BITS,
+            "hashes": BLOOM_HASHES,
+            "approx_bytes": (BLOOM_BITS + 7) // 8,
+            "seconds": round(time.time() - started, 3),
+        }
+
+
+    def bloom_might_contain(key):
+        cmds = [("GETBIT", BLOOM_KEY, pos) for pos in bloom_positions(key)]
+        return all(int(bit) == 1 for bit in cache_client.pipeline(cmds))
+
+
+    # ---------------------------------------------------------------------------
+    # Cache operations
+    # ---------------------------------------------------------------------------
+    def _get_raw(key):
+        raw = cache_client.execute("GET", key)
+        return raw.decode() if isinstance(raw, bytes) else raw
+
+
+    def cache_get(key, strategy, ttl):
+        cache_key = f"cache:{key}"
+        if strategy == "bloom":
+            if not bloom_might_contain(key):
+                inc("bloom_rejects")
+                return {"key": key, "value": None, "source": "bloom_reject"}
+        raw = _get_raw(cache_key)
+        if raw is not None:
+            if raw == NULL_SENTINEL:
+                inc("null_hits")
+                return {"key": key, "value": None, "source": "null_cache"}
+            inc("cache_hits")
+            return {"key": key, "value": json.loads(raw), "source": "cache"}
+        inc("cache_misses")
+        value = db_lookup(key)
+        if value is None:
+            if strategy in ("null", "bloom"):
+                cache_client.execute("SETEX", cache_key, int(ttl), NULL_SENTINEL)
+            return {"key": key, "value": None, "source": "db_miss"}
+        cache_client.execute("SETEX", cache_key, int(ttl), json.dumps(value))
+        return {"key": key, "value": value, "source": "db"}
+
+
+    _RELEASE_LOCK_LUA = """
+    if redis.call('get', KEYS[1]) == ARGV[1] then
+      return redis.call('del', KEYS[1])
+    end
+    return 0
+    """
+
+
+    def release_lock(key, token):
+        try:
+            cache_client.execute("EVAL", _RELEASE_LOCK_LUA, 1, key, token)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+    def hot_naive(ttl):
+        raw = _get_raw(HOT_CACHE_KEY)
+        if raw is not None:
+            inc("cache_hits")
+            return {"value": json.loads(raw), "source": "cache"}
+        inc("cache_misses")
+        value = db_lookup("hot:product:1", HOT_DB_LATENCY_MS)
+        cache_client.execute("SETEX", HOT_CACHE_KEY, int(ttl), json.dumps(value))
+        return {"value": value, "source": "db"}
+
+
+    def hot_mutex(ttl):
+        raw = _get_raw(HOT_CACHE_KEY)
+        if raw is not None:
+            inc("cache_hits")
+            return {"value": json.loads(raw), "source": "cache"}
+        inc("cache_misses")
+        token = f"{os.getpid()}:{threading.get_ident()}:{time.time_ns()}"
+        if cache_client.execute("SET", HOT_LOCK_KEY, token, "NX", "PX", 5000) == "OK":
+            inc("lock_acquired")
+            try:
+                raw = _get_raw(HOT_CACHE_KEY)
+                if raw is not None:
+                    inc("cache_hits")
+                    return {"value": json.loads(raw), "source": "cache_after_lock"}
+                value = db_lookup("hot:product:1", HOT_DB_LATENCY_MS)
+                cache_client.execute("SETEX", HOT_CACHE_KEY, int(ttl), json.dumps(value))
+                return {"value": value, "source": "db_with_lock"}
+            finally:
+                release_lock(HOT_LOCK_KEY, token)
+        inc("lock_waits")
+        deadline = time.time() + 5.0
+        while time.time() < deadline:
+            time.sleep(0.02)
+            raw = _get_raw(HOT_CACHE_KEY)
+            if raw is not None:
+                inc("cache_hits")
+                return {"value": json.loads(raw), "source": "cache_after_lock_wait"}
+        inc("lock_wait_timeouts")
+        return {"value": None, "source": "lock_timeout"}
+
+
+    def _logical_payload(value, logical_ttl):
+        return json.dumps({"value": value, "expireAt": time.time() + float(logical_ttl)})
+
+
+    def _logical_rebuild_sync(logical_ttl, physical_ttl):
+        value = db_lookup("hot:product:1", HOT_DB_LATENCY_MS)
+        payload = _logical_payload(value, logical_ttl)
+        cache_client.execute("SET", HOT_CACHE_KEY, payload, "PX", int(float(physical_ttl) * 1000))
+        inc("logical_sync_rebuild")
+        return value
+
+
+    def _logical_refresh_async(logical_ttl, physical_ttl):
+        token = f"refresh:{os.getpid()}:{threading.get_ident()}:{time.time_ns()}"
+        try:
+            if cache_client.execute("SET", HOT_LOCK_KEY, token, "NX", "PX", 10000) != "OK":
+                return
+            inc("stale_refresh_started")
+            try:
+                value = db_lookup("hot:product:1", HOT_DB_LATENCY_MS)
+                payload = _logical_payload(value, logical_ttl)
+                cache_client.execute("SET", HOT_CACHE_KEY, payload, "PX", int(float(physical_ttl) * 1000))
+                inc("stale_refresh_done")
+            finally:
+                release_lock(HOT_LOCK_KEY, token)
+        except Exception:  # noqa: BLE001
+            inc("stale_refresh_errors")
+
+
+    def hot_logical(logical_ttl, physical_ttl):
+        raw = _get_raw(HOT_CACHE_KEY)
+        if raw is None:
+            inc("cache_misses")
+            value = _logical_rebuild_sync(logical_ttl, physical_ttl)
+            return {"value": value, "source": "logical_miss_rebuild"}
+        try:
+            doc = json.loads(raw)
+            value = doc["value"]
+            expire_at = float(doc["expireAt"])
+        except Exception:  # noqa: BLE001
+            inc("cache_misses")
+            value = _logical_rebuild_sync(logical_ttl, physical_ttl)
+            return {"value": value, "source": "logical_decode_rebuild"}
+        if time.time() < expire_at:
+            inc("cache_hits")
+            return {"value": value, "source": "logical_fresh"}
+        inc("stale_served")
+        threading.Thread(
+            target=_logical_refresh_async, args=(logical_ttl, physical_ttl), daemon=True
+        ).start()
+        return {"value": value, "source": "logical_stale"}
+
+
+    # ---------------------------------------------------------------------------
+    # HTTP layer
+    # ---------------------------------------------------------------------------
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        server_version = "RedisCacheLab/1.0"
+        # Keep-alive + two writes (headers, body) without TCP_NODELAY triggers a
+        # ~40ms delayed-ACK stall on loopback/overlay networks, which would swamp
+        # the millisecond cache-hit latencies we are measuring.
+        disable_nagle_algorithm = True
+
+        def log_message(self, fmt, *args):  # noqa: A003
+            if args and str(args[0]).startswith("5"):
+                print(f"[{time.strftime('%H:%M:%S')}] {fmt % args}", flush=True)
+
+        def _send(self, code, payload):
+            body = json.dumps(payload, ensure_ascii=False).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _q(self, name, default=None):
+            qs = parse_qs(urlparse(self.path).query)
+            vals = qs.get(name)
+            return vals[0] if vals else default
+
+        def do_GET(self):  # noqa: N802
+            started = time.time()
+            path = urlparse(self.path).path
+            try:
+                if path == "/healthz":
+                    return self._send(200, {"ok": True})
+                if path == "/stats":
+                    return self._send(200, stats_snapshot())
+                if path == "/pool/stats":
+                    return self._send(200, pool_snapshot())
+                if path.startswith("/cache/"):
+                    key = path[len("/cache/"):]
+                    strategy = self._q("strategy", "naive")
+                    ttl = float(self._q("ttl", "60"))
+                    inc("requests")
+                    result = cache_get(key, strategy, ttl)
+                    record_latency((time.time() - started) * 1000)
+                    return self._send(200, result)
+                if path == "/hot":
+                    strategy = self._q("strategy", "naive")
+                    ttl = float(self._q("ttl", "2"))
+                    logical_ttl = float(self._q("logical_ttl", "2"))
+                    physical_ttl = float(self._q("physical_ttl", "600"))
+                    inc("requests")
+                    if strategy == "naive":
+                        result = hot_naive(ttl)
+                    elif strategy == "mutex":
+                        result = hot_mutex(ttl)
+                    elif strategy == "logical":
+                        result = hot_logical(logical_ttl, physical_ttl)
+                    else:
+                        return self._send(400, {"error": f"unknown strategy {strategy}"})
+                    record_latency((time.time() - started) * 1000)
+                    return self._send(200, result)
+                if path == "/pool/ping":
+                    key = self._q("key", "pool:key")
+                    inc("pool_requests")
+                    p0 = time.time()
+                    try:
+                        val = direct_pool.execute("GET", key)
+                        inc("pool_success")
+                        ms = (time.time() - p0) * 1000
+                        record_latency(ms)
+                        if isinstance(val, bytes):
+                            val = val.decode()
+                        return self._send(200, {"value": val, "latency_ms": round(ms, 3)})
+                    except PoolTimeoutError as exc:
+                        inc("pool_errors")
+                        inc("pool_wait_timeouts")
+                        ms = (time.time() - p0) * 1000
+                        record_latency(ms)
+                        return self._send(
+                            503, {"error": str(exc), "error_type": type(exc).__name__, "wait_ms": round(ms, 3)}
+                        )
+                    except RedisTimeoutError as exc:
+                        inc("pool_errors")
+                        inc("pool_socket_timeouts")
+                        ms = (time.time() - p0) * 1000
+                        record_latency(ms)
+                        return self._send(
+                            503, {"error": str(exc), "error_type": type(exc).__name__, "wait_ms": round(ms, 3)}
+                        )
+                    except RedisConnectionError as exc:
+                        inc("pool_errors")
+                        inc("pool_other_errors")
+                        ms = (time.time() - p0) * 1000
+                        record_latency(ms)
+                        return self._send(
+                            503, {"error": str(exc), "error_type": type(exc).__name__, "wait_ms": round(ms, 3)}
+                        )
+                return self._send(404, {"error": "not found", "path": path})
+            except Exception as exc:  # noqa: BLE001
+                inc("errors")
+                record_latency((time.time() - started) * 1000)
+                return self._send(
+                    500,
+                    {
+                        "error": str(exc),
+                        "error_type": type(exc).__name__,
+                        "traceback": traceback.format_exc(limit=3),
+                    },
+                )
+
+        def do_POST(self):  # noqa: N802
+            path = urlparse(self.path).path
+            try:
+                if path == "/reset":
+                    flush = self._q("flush", "0") == "1"
+                    reset_stats()
+                    if flush:
+                        cache_client.execute("FLUSHDB")
+                    return self._send(200, {"reset": True, "flushed": flush})
+                if path == "/bloom/build":
+                    n = int(self._q("n", "100000"))
+                    return self._send(200, bloom_build(n))
+                if path == "/avalanche/preload":
+                    policy = self._q("policy", "fixed")
+                    count = int(self._q("count", "500"))
+                    base_ttl = float(self._q("base_ttl", "6"))
+                    jitter = float(self._q("jitter", "5"))
+                    rng = random.Random(20261230)
+                    ttl_values = []
+                    cmds = []
+                    for i in range(1, count + 1):
+                        ttl = base_ttl if policy == "fixed" else base_ttl + rng.uniform(0, jitter)
+                        ttl_values.append(ttl)
+                        cmds.append(
+                            (
+                                "SETEX",
+                                f"cache:avalanche:{i}",
+                                max(1, int(round(ttl))),
+                                json.dumps({"id": i, "name": f"av-{i}"}),
+                            )
+                        )
+                    cache_client.pipeline(cmds)
+                    buckets = {}
+                    for t in ttl_values:
+                        b = str(int(round(t)))
+                        buckets[b] = buckets.get(b, 0) + 1
+                    return self._send(
+                        200,
+                        {
+                            "policy": policy,
+                            "count": count,
+                            "base_ttl": base_ttl,
+                            "jitter": jitter,
+                            "ttl_min": min(ttl_values),
+                            "ttl_max": max(ttl_values),
+                            "ttl_buckets": buckets,
+                        },
+                    )
+                return self._send(404, {"error": "not found", "path": path})
+            except Exception as exc:  # noqa: BLE001
+                inc("errors")
+                return self._send(
+                    500,
+                    {
+                        "error": str(exc),
+                        "error_type": type(exc).__name__,
+                        "traceback": traceback.format_exc(limit=3),
+                    },
+                )
+
+
+    class Server(ThreadingHTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+        request_queue_size = 512
+
+
+    def main():
+        port = int(os.getenv("PORT", "8080"))
+        server = Server(("0.0.0.0", port), Handler)
+        print(
+            f"redis-cache-lab(stdlib) listening on :{port} "
+            f"(sentinels={parse_hosts(SENTINEL_HOSTS)}, master={MASTER_NAME}, "
+            f"direct={DIRECT_HOST}:{DIRECT_PORT}, pool_max={POOL_MAX}, "
+            f"pool_wait={POOL_WAIT_TIMEOUT}s, socket_timeout={POOL_SOCKET_TIMEOUT}s, "
+            f"db_latency={DB_LATENCY_MS}ms, hot_db_latency={HOT_DB_LATENCY_MS}ms)",
+            flush=True,
+        )
+        server.serve_forever()
+
+
+    if __name__ == "__main__":
+        main()
+  cluster_probe.py: |
+    #!/usr/bin/env python3
+    """Sequential Redis Cluster probe used during Chaos Mesh PodKill failover.
+
+    Talks RESP directly to a seed node (redis-cluster-1) inside the pod, follows
+    MOVED redirects, and records availability/latency/error timings for a key in
+    the killed master's slot range (slot 1898 = lab:key:3).
+    """
+    import argparse
+    import json
+    import statistics
+    import time
+    from collections import Counter
+
+    import app
+
+
+    class ClusterProbe:
+        def __init__(self, seed_host, seed_port, password):
+            self.seed = (seed_host, int(seed_port))
+            self.password = password
+            self.conns = {}
+
+        def _connect(self, host, port):
+            key = (host, int(port))
+            conn = self.conns.get(key)
+            if conn is None:
+                conn = app.RespConnection(
+                    host,
+                    int(port),
+                    self.password,
+                    socket_timeout=2.0,
+                    connect_timeout=0.5,
+                    client_name="cluster-failover-probe",
+                )
+                self.conns[key] = conn
+            return conn
+
+        def _drop(self, host, port):
+            conn = self.conns.pop((host, int(port)), None)
+            if conn is not None:
+                conn.close()
+
+        def command(self, *args):
+            host, port = self.seed
+            for _ in range(5):
+                try:
+                    conn = self._connect(host, port)
+                    return conn.command(*args)
+                except app.RedisError as exc:
+                    msg = str(exc)
+                    if msg.startswith("MOVED ") or msg.startswith("ASK "):
+                        parts = msg.split()
+                        target_host, target_port = parts[2].rsplit(":", 1)
+                        host, port = target_host, int(target_port)
+                        if msg.startswith("ASK "):
+                            self._connect(host, port).command("ASKING")
+                        continue
+                    self._drop(host, port)
+                    raise
+            raise app.RedisError("too many cluster redirects")
+
+
+    def pct(vals, p):
+        if not vals:
+            return None
+        s = sorted(vals)
+        k = (len(s) - 1) * p
+        f = int(k)
+        c = min(f + 1, len(s) - 1)
+        return round(s[f] + (s[c] - s[f]) * (k - f), 3)
+
+
+    def main():
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--seed-host", default="redis-cluster-1.redis-cluster-headless.redis-lab.svc.cluster.local")
+        parser.add_argument("--seed-port", type=int, default=6379)
+        parser.add_argument("--key", default="lab:key:3")
+        parser.add_argument("--expected", default="v-before-failover")
+        parser.add_argument("--duration", type=float, default=35)
+        parser.add_argument("--interval", type=float, default=0.1)
+        args = parser.parse_args()
+
+        probe = ClusterProbe(args.seed_host, args.seed_port, app.REDIS_PASSWORD)
+        deadline = time.time() + args.duration
+        started = time.time()
+        ok = 0
+        errors = []
+        latencies = []
+        counter = Counter()
+        while time.time() < deadline:
+            t0 = time.time()
+            try:
+                raw = probe.command("GET", args.key)
+                val = raw.decode() if isinstance(raw, bytes) else raw
+                ms = (time.time() - t0) * 1000
+                latencies.append(ms)
+                if val == args.expected:
+                    ok += 1
+                    counter["ok"] += 1
+                else:
+                    errors.append(
+                        {"at_s": round(time.time() - started, 3), "status": "unexpected_value", "error": repr(val), "latency_ms": round(ms, 3)}
+                    )
+                    counter["unexpected_value"] += 1
+            except Exception as exc:  # noqa: BLE001
+                ms = (time.time() - t0) * 1000
+                latencies.append(ms)
+                msg = str(exc)
+                errors.append(
+                    {
+                        "at_s": round(time.time() - started, 3),
+                        "status": "error",
+                        "error": msg[:240],
+                        "latency_ms": round(ms, 3),
+                    }
+                )
+                # Normalize connection-refused errors so the summary stays readable.
+                if "Connection refused" in msg or "connect " in msg:
+                    counter["connection_refused"] += 1
+                elif "CLUSTERDOWN" in msg:
+                    counter["clusterdown"] += 1
+                elif "Timeout" in msg:
+                    counter["timeout"] += 1
+                else:
+                    counter[msg[:60]] += 1
+            time.sleep(args.interval)
+
+        total = ok + len(errors)
+        result = {
+            "experiment": "cluster_failover_probe",
+            "key": args.key,
+            "seed": f"{args.seed_host}:{args.seed_port}",
+            "duration_s": args.duration,
+            "interval_s": args.interval,
+            "requests": total,
+            "ok": ok,
+            "errors": len(errors),
+            "error_rate": round(len(errors) / max(1, total), 4),
+            "error_classes": dict(counter),
+            "first_error": errors[0] if errors else None,
+            "last_error": errors[-1] if errors else None,
+            "error_samples": errors[:12],
+            "latency_ms": {
+                "count": len(latencies),
+                "avg_ms": round(statistics.mean(latencies), 3) if latencies else None,
+                "p50_ms": pct(latencies, 0.50),
+                "p95_ms": pct(latencies, 0.95),
+                "p99_ms": pct(latencies, 0.99),
+                "max_ms": round(max(latencies), 3) if latencies else None,
+            },
+        }
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+    if __name__ == "__main__":
+        main()
+  loadgen.py: |
+    #!/usr/bin/env python3
+    """Concurrent HTTP load generator and experiment orchestrator for cache-lab."""
+    import argparse
+    import http.client
+    import json
+    import random
+    import statistics
+    import threading
+    import time
+    from collections import Counter
+    from concurrent.futures import ThreadPoolExecutor
+    from urllib.parse import urlparse
+
+    BASE = "http://127.0.0.1:8080"
+    _tls = threading.local()
+
+
+    def _reset_conn():
+        conn = getattr(_tls, "conn", None)
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+        _tls.conn = None
+
+
+    def _conn(timeout):
+        conn = getattr(_tls, "conn", None)
+        if conn is None:
+            u = urlparse(BASE)
+            conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
+            _tls.conn = conn
+        else:
+            conn.timeout = timeout
+        return conn
+
+
+    def call(method, path, timeout=15):
+        """HTTP call over a per-thread keep-alive connection."""
+        t0 = time.time()
+        try:
+            conn = _conn(timeout)
+            conn.request(method, path, headers={"Connection": "keep-alive"})
+            resp = conn.getresponse()
+            raw = resp.read().decode()
+            status = resp.status
+            try:
+                body = json.loads(raw)
+            except Exception:  # noqa: BLE001
+                body = {"raw": raw}
+            return status, body, (time.time() - t0) * 1000
+        except Exception as exc:  # noqa: BLE001
+            _reset_conn()
+            return 0, {"error": repr(exc)}, (time.time() - t0) * 1000
+
+
+    def pct(vals, p):
+        if not vals:
+            return None
+        s = sorted(vals)
+        k = (len(s) - 1) * p
+        f = int(k)
+        c = min(f + 1, len(s) - 1)
+        if f == c:
+            return round(s[f], 3)
+        return round(s[f] + (s[c] - s[f]) * (k - f), 3)
+
+
+    def summary(latencies):
+        return {
+            "count": len(latencies),
+            "avg_ms": round(statistics.mean(latencies), 3) if latencies else None,
+            "p50_ms": pct(latencies, 0.50),
+            "p95_ms": pct(latencies, 0.95),
+            "p99_ms": pct(latencies, 0.99),
+            "max_ms": round(max(latencies), 3) if latencies else None,
+        }
+
+
+    def parallel_requests(paths, concurrency):
+        """Fire all paths as simultaneously as possible; returns per-request rows."""
+        n = len(paths)
+        barrier = threading.Barrier(min(concurrency, n) or 1)
+        rows = []
+        lock = threading.Lock()
+        started = time.time()
+
+        def one(idx_path):
+            idx, path = idx_path
+            # Only the first wave of threads waits on the barrier.
+            if idx < concurrency:
+                try:
+                    barrier.wait(timeout=5)
+                except Exception:  # noqa: BLE001
+                    pass
+            status, body, ms = call("GET", path)
+            with lock:
+                rows.append(
+                    {
+                        "idx": idx,
+                        "status": status,
+                        "ms": ms,
+                        "source": body.get("source") if isinstance(body, dict) else None,
+                        "error": body.get("error") if isinstance(body, dict) else None,
+                    }
+                )
+
+        with ThreadPoolExecutor(max_workers=concurrency) as ex:
+            list(ex.map(one, enumerate(paths)))
+        return rows, (time.time() - started) * 1000
+
+
+    def experiment_penetration(args):
+        strategy = args.strategy
+        count = args.count
+        if args.key_mode == "same":
+            keys = ["999999"] * count
+        else:
+            rng = random.Random(20261230)
+            keys = [str(900000 + rng.randint(0, 99999)) for _ in range(count)]
+
+        call("POST", "/reset?flush=1")
+        if strategy == "bloom":
+            build_result = call("POST", f"/bloom/build?n=100000")[1]
+        else:
+            build_result = None
+
+        waves = []
+        for wave in range(1, args.waves + 1):
+            call("POST", "/reset?flush=0")
+            paths = [f"/cache/{k}?strategy={strategy}&ttl={args.ttl}" for k in keys]
+            rows, wall_ms = parallel_requests(paths, args.concurrency)
+            time.sleep(0.05)
+            stats = call("GET", "/stats")[1]
+            waves.append(
+                {
+                    "wave": wave,
+                    "wall_ms": round(wall_ms, 3),
+                    "http_status": dict(Counter(r["status"] for r in rows)),
+                    "sources": dict(Counter(r["source"] for r in rows if r["source"])),
+                    "latency_ms": summary([r["ms"] for r in rows]),
+                    "counters": stats["counters"],
+                }
+            )
+        return {
+            "experiment": "cache_penetration",
+            "strategy": strategy,
+            "key_mode": args.key_mode,
+            "count": count,
+            "concurrency": args.concurrency,
+            "ttl": args.ttl,
+            "bloom_build": build_result,
+            "waves": waves,
+        }
+
+
+    def experiment_hot(args):
+        strategy = args.strategy
+        concurrency = args.concurrency
+        ttl = args.ttl
+        logical_ttl = args.logical_ttl
+        call("POST", "/reset?flush=1")
+        # Warm the hot key once.
+        warm_path = (
+            f"/hot?strategy={strategy}&ttl={ttl}&logical_ttl={logical_ttl}&physical_ttl=600"
+        )
+        warm_status, warm_body, warm_ms = call("GET", warm_path)
+        # Wait until the hot key expires (naive/mutex TTL, logical expireAt).
+        wait_s = logical_ttl if strategy == "logical" else ttl
+        time.sleep(wait_s + 0.5)
+        call("POST", "/reset?flush=0")
+        paths = [warm_path] * concurrency
+        rows, wall_ms = parallel_requests(paths, concurrency)
+        time.sleep(0.35)  # let async logical refresh finish
+        stats = call("GET", "/stats")[1]
+        # Sample current hot key TTL/PTTL and type for evidence.
+        return {
+            "experiment": "hot_key_breakdown",
+            "strategy": strategy,
+            "concurrency": concurrency,
+            "ttl": ttl,
+            "logical_ttl": logical_ttl,
+            "warm": {"status": warm_status, "body": warm_body, "ms": round(warm_ms, 3)},
+            "wait_before_burst_s": wait_s + 0.5,
+            "wall_ms": round(wall_ms, 3),
+            "http_status": dict(Counter(r["status"] for r in rows)),
+            "sources": dict(Counter(r["source"] for r in rows if r["source"])),
+            "latency_ms": summary([r["ms"] for r in rows]),
+            "counters": stats["counters"],
+            "app_latency_ms": stats["latency_ms"],
+        }
+
+
+    def experiment_avalanche(args):
+        policy = args.policy
+        count = args.count
+        base_ttl = args.base_ttl
+        jitter = args.jitter
+        call("POST", "/reset?flush=1")
+        preload = call(
+            "POST",
+            f"/avalanche/preload?policy={policy}&count={count}"
+            f"&base_ttl={base_ttl}&jitter={jitter}",
+        )[1]
+        call("POST", "/reset?flush=0")
+        # Wait until base TTL has just expired; with fixed TTL nearly all keys expire
+        # together, with jitter only the base_ttl bucket does.
+        wait_s = base_ttl + 0.6
+        time.sleep(wait_s)
+        paths = [f"/cache/avalanche:{i}?strategy=naive&ttl=60" for i in range(1, count + 1)]
+        rows, wall_ms = parallel_requests(paths, args.concurrency)
+        stats = call("GET", "/stats")[1]
+        return {
+            "experiment": "cache_avalanche",
+            "policy": policy,
+            "count": count,
+            "base_ttl": base_ttl,
+            "jitter": jitter,
+            "wait_s": wait_s,
+            "preload": preload,
+            "wall_ms": round(wall_ms, 3),
+            "http_status": dict(Counter(r["status"] for r in rows)),
+            "sources": dict(Counter(r["source"] for r in rows if r["source"])),
+            "latency_ms": summary([r["ms"] for r in rows]),
+            "counters": stats["counters"],
+            "app_latency_ms": stats["latency_ms"],
+        }
+
+
+    def experiment_pool(args):
+        call("POST", "/reset?flush=0")
+        paths = [f"/pool/ping?key=pool:key"] * args.count
+        rows, wall_ms = parallel_requests(paths, args.concurrency)
+        stats = call("GET", "/stats")[1]
+        errors = Counter(
+            (r["error"] or "").split("\n")[0][:160] for r in rows if r["error"]
+        )
+        return {
+            "experiment": "connection_pool",
+            "phase": args.phase,
+            "count": args.count,
+            "concurrency": args.concurrency,
+            "wall_ms": round(wall_ms, 3),
+            "http_status": dict(Counter(r["status"] for r in rows)),
+            "latency_ms": summary([r["ms"] for r in rows]),
+            "error_messages": dict(errors.most_common(5)),
+            "counters": stats["counters"],
+            "app_latency_ms": stats["latency_ms"],
+            "pool": stats.get("pool"),
+        }
+
+
+    def experiment_probe(args):
+        """Sequential cache probe used during Sentinel/Cluster failover."""
+        duration = args.duration
+        interval = args.interval
+        deadline = time.time() + duration
+        ok = 0
+        errors = []
+        latencies = []
+        first_error = None
+        t_start = time.time()
+        while time.time() < deadline:
+            status, body, ms = call("GET", "/cache/12345?strategy=naive&ttl=60", timeout=5)
+            latencies.append(ms)
+            if status == 200 and isinstance(body, dict) and body.get("source") in (
+                "cache",
+                "db",
+                "db_miss",
+                "null_cache",
+            ):
+                ok += 1
+            else:
+                if first_error is None:
+                    first_error = {
+                        "at_s": round(time.time() - t_start, 3),
+                        "status": status,
+                        "error": (body.get("error") if isinstance(body, dict) else str(body))[:200],
+                    }
+                errors.append({"at_s": round(time.time() - t_start, 3), "status": status,
+                               "error": (body.get("error") if isinstance(body, dict) else str(body))[:200]})
+            time.sleep(interval)
+        return {
+            "experiment": "availability_probe",
+            "duration_s": duration,
+            "interval_s": interval,
+            "requests": ok + len(errors),
+            "ok": ok,
+            "errors": len(errors),
+            "error_rate": round(len(errors) / max(1, ok + len(errors)), 4),
+            "first_error": first_error,
+            "error_samples": errors[:10],
+            "latency_ms": summary(latencies),
+        }
+
+
+    def main():
+        global BASE
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--base-url", default=BASE)
+        sub = parser.add_subparsers(dest="mode", required=True)
+
+        p = sub.add_parser("penetration")
+        p.add_argument("--strategy", choices=["naive", "null", "bloom"], required=True)
+        p.add_argument("--count", type=int, default=1000)
+        p.add_argument("--concurrency", type=int, default=50)
+        p.add_argument("--key-mode", dest="key_mode", choices=["same", "random"], default="same")
+        p.add_argument("--waves", type=int, default=2)
+        p.add_argument("--ttl", type=int, default=60)
+
+        h = sub.add_parser("hot")
+        h.add_argument("--strategy", choices=["naive", "mutex", "logical"], required=True)
+        h.add_argument("--concurrency", type=int, default=200)
+        h.add_argument("--ttl", type=float, default=2)
+        h.add_argument("--logical-ttl", type=float, default=2)
+
+        a = sub.add_parser("avalanche")
+        a.add_argument("--policy", choices=["fixed", "jitter"], required=True)
+        a.add_argument("--count", type=int, default=500)
+        a.add_argument("--base-ttl", type=float, default=6)
+        a.add_argument("--jitter", type=float, default=5)
+        a.add_argument("--concurrency", type=int, default=20)
+
+        pl = sub.add_parser("pool")
+        pl.add_argument("--count", type=int, default=100)
+        pl.add_argument("--concurrency", type=int, default=100)
+        pl.add_argument("--phase", default="baseline")
+
+        pr = sub.add_parser("probe")
+        pr.add_argument("--duration", type=float, default=30)
+        pr.add_argument("--interval", type=float, default=0.2)
+
+        args = parser.parse_args()
+        BASE = args.base_url.rstrip("/")
+
+        if args.mode == "penetration":
+            result = experiment_penetration(args)
+        elif args.mode == "hot":
+            result = experiment_hot(args)
+        elif args.mode == "avalanche":
+            result = experiment_avalanche(args)
+        elif args.mode == "pool":
+            result = experiment_pool(args)
+        elif args.mode == "probe":
+            result = experiment_probe(args)
+        else:
+            raise SystemExit(f"unknown mode {args.mode}")
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+    if __name__ == "__main__":
+        main()
+  seed_bigkeys.py: |
+    #!/usr/bin/env python3
+    """Create deterministic big keys + small keyspace for --bigkeys / SLOWLOG lab.
+
+    Run inside the cache-lab pod:
+      kubectl exec -n redis-lab deploy/cache-lab -- python /app/seed_bigkeys.py
+    Optional cleanup:
+      kubectl exec -n redis-lab deploy/cache-lab -- python /app/seed_bigkeys.py --cleanup
+    """
+    import argparse
+    import json
+    import time
+
+    import app
+
+
+    def chunks(seq, size):
+        for i in range(0, len(seq), size):
+            yield seq[i : i + size]
+
+
+    def main():
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--cleanup", action="store_true")
+        args = parser.parse_args()
+        client = app.cache_client
+
+        if args.cleanup:
+            for pattern in ("lab:big:*", "lab:small:*", "lab:bloom:*"):
+                cursor = b"0"
+                keys = []
+                while True:
+                    cursor, batch = client.execute("SCAN", cursor, "MATCH", pattern, "COUNT", 500)
+                    keys.extend(batch)
+                    if int(cursor) == 0:
+                        break
+                for i in range(0, len(keys), 500):
+                    client.execute("UNLINK", *keys[i : i + 500])
+            print(json.dumps({"cleanup": True, "deleted_keys": len(keys) if keys else 0}))
+            return
+
+        started = time.time()
+        client.execute("FLUSHDB")
+        client.execute("SET", "lab:big:string", "x" * 1048576)
+        cmds = []
+        for i in range(50000):
+            cmds.append(("HSET", "lab:big:hash", f"field:{i}", f"value-{i}-" + "y" * 16))
+            if len(cmds) >= 1000:
+                client.pipeline(cmds)
+                cmds = []
+        if cmds:
+            client.pipeline(cmds)
+
+        cmds = []
+        for i in range(100000):
+            cmds.append(("RPUSH", "lab:big:list", f"item-{i}-" + "z" * 16))
+            if len(cmds) >= 1000:
+                client.pipeline(cmds)
+                cmds = []
+        if cmds:
+            client.pipeline(cmds)
+
+        cmds = []
+        for i in range(50000):
+            cmds.append(("SADD", "lab:big:set", f"member-{i}"))
+            if len(cmds) >= 1000:
+                client.pipeline(cmds)
+                cmds = []
+        if cmds:
+            client.pipeline(cmds)
+
+        cmds = []
+        for i in range(50000):
+            cmds.append(("ZADD", "lab:big:zset", i, f"member-{i}"))
+            if len(cmds) >= 1000:
+                client.pipeline(cmds)
+                cmds = []
+        if cmds:
+            client.pipeline(cmds)
+
+        cmds = []
+        for i in range(20000):
+            cmds.append(("SET", f"lab:small:{i}", f"small-value-{i}"))
+            if len(cmds) >= 1000:
+                client.pipeline(cmds)
+                cmds = []
+        if cmds:
+            client.pipeline(cmds)
+
+        usage = {}
+        for key in (
+            "lab:big:string",
+            "lab:big:hash",
+            "lab:big:list",
+            "lab:big:set",
+            "lab:big:zset",
+        ):
+            usage[key] = client.execute("MEMORY", "USAGE", key)
+        print(
+            json.dumps(
+                {
+                    "seeded": True,
+                    "seconds": round(time.time() - started, 3),
+                    "keys": {
+                        "lab:big:string": "1 MiB string",
+                        "lab:big:hash": "50000 fields",
+                        "lab:big:list": "100000 elements",
+                        "lab:big:set": "50000 members",
+                        "lab:big:zset": "50000 members",
+                        "lab:small:*": "20000 small keys",
+                    },
+                    "memory_usage_bytes": usage,
+                },
+                indent=2,
+            )
+        )
+
+
+    if __name__ == "__main__":
+        main()
+kind: ConfigMap
+metadata:
+  name: cache-lab-code
+  namespace: redis-lab

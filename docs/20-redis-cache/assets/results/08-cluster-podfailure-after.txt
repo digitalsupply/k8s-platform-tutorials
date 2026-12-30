@@ -1,0 +1,116 @@
+# Redis Cluster after PodFailure — 2026-12-30T08:06:28Z
+## pods
+NAME              READY   STATUS    RESTARTS      AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+redis-cluster-0   1/1     Running   4 (19s ago)   99s   10.244.3.201   worker01   <none>           <none>
+redis-cluster-1   1/1     Running   0             17m   10.244.5.28    worker03   <none>           <none>
+redis-cluster-2   1/1     Running   0             17m   10.244.4.193   worker02   <none>           <none>
+redis-cluster-3   1/1     Running   0             17m   10.244.5.9     worker03   <none>           <none>
+redis-cluster-4   1/1     Running   0             17m   10.244.4.56    worker02   <none>           <none>
+redis-cluster-5   1/1     Running   0             17m   10.244.3.189   worker01   <none>           <none>
+## GET lab:key:3 via redis-cli -c from redis-cluster-1
+v-before-failover
+## CLUSTER INFO from redis-cluster-1
+cluster_state:ok
+cluster_slots_assigned:16384
+cluster_slots_ok:16384
+cluster_slots_pfail:0
+cluster_slots_fail:0
+cluster_known_nodes:6
+cluster_size:3
+cluster_current_epoch:7
+cluster_my_epoch:2
+cluster_stats_messages_ping_sent:1793
+cluster_stats_messages_pong_sent:1809
+cluster_stats_messages_meet_sent:1
+cluster_stats_messages_auth-ack_sent:1
+cluster_stats_messages_sent:3604
+cluster_stats_messages_ping_received:1809
+cluster_stats_messages_pong_received:1794
+cluster_stats_messages_fail_received:1
+cluster_stats_messages_auth-req_received:1
+cluster_stats_messages_received:3605
+total_cluster_links_buffer_limit_exceeded:0
+## CLUSTER NODES from redis-cluster-1
+f9a5e04638a34c9e533827d16d650f273b3353c8 10.244.3.201:6379@16379 slave 9924bc2ad44ca417699bd16a104d5c2da7597263 0 1798617988000 7 connected
+677f1af394dea9a29ea1620f1ee37b8e20b436e4 10.244.4.193:6379@16379 master - 0 1798617987000 3 connected 10923-16383
+9924bc2ad44ca417699bd16a104d5c2da7597263 10.244.4.56:6379@16379 master - 0 1798617988520 7 connected 0-5460
+84b0e26cefa4cf46385a855171f92550f6ae4fb8 10.244.5.9:6379@16379 slave 677f1af394dea9a29ea1620f1ee37b8e20b436e4 0 1798617988519 3 connected
+078cd98de4ed567eb427f37ab4e2e54c8b3e2253 10.244.5.28:6379@16379 myself,master - 0 0 2 connected 5461-10922
+a8bc7ee488183deb4ddbc15777e8cc5145c9dba1 10.244.3.189:6379@16379 slave 078cd98de4ed567eb427f37ab4e2e54c8b3e2253 0 1798617987511 2 connected
+## Role of each cluster pod
+redis-cluster-0: role:slave master_host:10.244.4.56 master_port:6379 master_link_status:up 
+redis-cluster-1: role:master 
+redis-cluster-2: role:master 
+redis-cluster-3: role:slave master_host:10.244.4.193 master_port:6379 master_link_status:up 
+redis-cluster-4: role:master 
+redis-cluster-5: role:slave master_host:10.244.5.28 master_port:6379 master_link_status:up 
+## redis-cluster-4 log tail
+1:S 30 Dec 2026 08:05:53.100 * Connecting to MASTER 10.244.3.201:6379
+1:S 30 Dec 2026 08:05:53.100 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:05:53.100 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:05:54.113 * Connecting to MASTER 10.244.3.201:6379
+1:S 30 Dec 2026 08:05:54.113 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:05:54.113 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:05:55.126 * Connecting to MASTER 10.244.3.201:6379
+1:S 30 Dec 2026 08:05:55.126 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:05:55.126 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:05:56.139 * Connecting to MASTER 10.244.3.201:6379
+1:S 30 Dec 2026 08:05:56.139 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:05:56.140 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:05:57.152 * Connecting to MASTER 10.244.3.201:6379
+1:S 30 Dec 2026 08:05:57.152 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:05:57.152 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:05:58.165 * Connecting to MASTER 10.244.3.201:6379
+1:S 30 Dec 2026 08:05:58.165 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:05:58.165 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:05:58.860 * Marking node f9a5e04638a34c9e533827d16d650f273b3353c8 () as failing (quorum reached).
+1:S 30 Dec 2026 08:05:58.874 * Start of election delayed for 877 milliseconds (rank #0, offset 159).
+1:S 30 Dec 2026 08:05:59.178 * Connecting to MASTER 10.244.3.201:6379
+1:S 30 Dec 2026 08:05:59.178 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:05:59.178 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:05:59.786 * Starting a failover election for epoch 7.
+1:S 30 Dec 2026 08:05:59.791 * Failover election won: I'm the new master.
+1:S 30 Dec 2026 08:05:59.791 * configEpoch set to 7 after successful failover
+1:M 30 Dec 2026 08:05:59.791 * Discarding previously cached master state.
+1:M 30 Dec 2026 08:05:59.791 * Setting secondary replication ID to dd0e9d4c482519676ff980b906ce688158d3432d, valid up to offset: 160. New replication ID is 64ef09e2267c7f0bb9b45d42c40023d183b4f9b1
+1:M 30 Dec 2026 08:06:11.228 * Replica 10.244.3.201:6379 asks for synchronization
+1:M 30 Dec 2026 08:06:11.228 * Partial resynchronization not accepted: Replication ID mismatch (Replica asked for '9d0397be971321ac00330352f9c188984771fdba', my replication IDs are '64ef09e2267c7f0bb9b45d42c40023d183b4f9b1' and 'dd0e9d4c482519676ff980b906ce688158d3432d')
+1:M 30 Dec 2026 08:06:11.228 * Delay next BGSAVE for diskless SYNC
+1:M 30 Dec 2026 08:06:11.246 * Clear FAIL state for node f9a5e04638a34c9e533827d16d650f273b3353c8 ():master without slots is reachable again.
+1:M 30 Dec 2026 08:06:11.246 * A failover occurred in shard dc6a15e804709be00558013a13ef0ed70fc3c047; node f9a5e04638a34c9e533827d16d650f273b3353c8 () lost 0 slot(s) to node 9924bc2ad44ca417699bd16a104d5c2da7597263 () with a config epoch of 7
+1:M 30 Dec 2026 08:06:16.413 * Starting BGSAVE for SYNC with target: replicas sockets
+1:M 30 Dec 2026 08:06:16.414 * Background RDB transfer started by pid 3682
+3682:C 30 Dec 2026 08:06:16.416 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1:M 30 Dec 2026 08:06:16.416 * Diskless rdb transfer, done reading from pipe, 1 replicas still up.
+1:M 30 Dec 2026 08:06:16.419 * Background RDB transfer terminated with success
+1:M 30 Dec 2026 08:06:16.419 * Streamed RDB transfer with replica 10.244.3.201:6379 succeeded (socket). Waiting for REPLCONF ACK from replica to enable streaming
+1:M 30 Dec 2026 08:06:16.419 * Synchronization with replica 10.244.3.201:6379 succeeded
+## redis-cluster-0 log tail
+1:C 30 Dec 2026 08:06:11.190 # WARNING: Changing databases number from 16 to 1 since we are in cluster mode
+1:C 30 Dec 2026 08:06:11.190 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1:C 30 Dec 2026 08:06:11.190 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+1:C 30 Dec 2026 08:06:11.190 * Configuration loaded
+1:M 30 Dec 2026 08:06:11.191 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+1:M 30 Dec 2026 08:06:11.191 * monotonic clock: POSIX clock_gettime
+1:M 30 Dec 2026 08:06:11.193 * Running mode=cluster, port=6379.
+1:M 30 Dec 2026 08:06:11.195 * Node configuration loaded, I'm f9a5e04638a34c9e533827d16d650f273b3353c8
+1:M 30 Dec 2026 08:06:11.195 * Server initialized
+1:M 30 Dec 2026 08:06:11.195 * Ready to accept connections tcp
+1:M 30 Dec 2026 08:06:11.201 * Configuration change detected. Reconfiguring myself as a replica of 9924bc2ad44ca417699bd16a104d5c2da7597263 ()
+1:S 30 Dec 2026 08:06:11.201 * Before turning into a replica, using my own master parameters to synthesize a cached master: I may be able to synchronize with the new master with just a partial transfer.
+1:S 30 Dec 2026 08:06:11.201 * Connecting to MASTER 10.244.4.56:6379
+1:S 30 Dec 2026 08:06:11.201 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:06:11.201 * Cluster state changed: ok
+1:S 30 Dec 2026 08:06:11.203 * Non blocking connect for SYNC fired the event.
+1:S 30 Dec 2026 08:06:11.204 * Master replied to PING, replication can continue...
+1:S 30 Dec 2026 08:06:11.204 * Trying a partial resynchronization (request 9d0397be971321ac00330352f9c188984771fdba:1).
+1:S 30 Dec 2026 08:06:16.389 * Full resync from master: 64ef09e2267c7f0bb9b45d42c40023d183b4f9b1:159
+1:S 30 Dec 2026 08:06:16.391 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+1:S 30 Dec 2026 08:06:16.392 * Discarding previously cached master state.
+1:S 30 Dec 2026 08:06:16.392 * MASTER <-> REPLICA sync: Flushing old data
+1:S 30 Dec 2026 08:06:16.393 * MASTER <-> REPLICA sync: Loading DB in memory
+1:S 30 Dec 2026 08:06:16.394 * Loading RDB produced by version 7.4.12
+1:S 30 Dec 2026 08:06:16.394 * RDB age 0 seconds
+1:S 30 Dec 2026 08:06:16.394 * RDB memory usage when created 2.58 Mb
+1:S 30 Dec 2026 08:06:16.394 * Done loading RDB, keys loaded: 1, keys expired: 0.
+1:S 30 Dec 2026 08:06:16.395 * MASTER <-> REPLICA sync: Finished with success

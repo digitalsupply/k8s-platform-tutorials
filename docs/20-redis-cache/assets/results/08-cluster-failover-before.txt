@@ -1,0 +1,43 @@
+# Redis Cluster failover before kill — 2026-12-30T08:04:45Z
+## pods
+NAME              READY   STATUS    RESTARTS   AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+redis-cluster-0   1/1     Running   0          16m   10.244.3.10    worker01   <none>           <none>
+redis-cluster-1   1/1     Running   0          16m   10.244.5.28    worker03   <none>           <none>
+redis-cluster-2   1/1     Running   0          16m   10.244.4.193   worker02   <none>           <none>
+redis-cluster-3   1/1     Running   0          16m   10.244.5.9     worker03   <none>           <none>
+redis-cluster-4   1/1     Running   0          16m   10.244.4.56    worker02   <none>           <none>
+redis-cluster-5   1/1     Running   0          16m   10.244.3.189   worker01   <none>           <none>
+## GET lab:key:3 via redis-cli -c from redis-cluster-1 (slot 1898 belongs to redis-cluster-0)
+v-before-failover
+## CLUSTER INFO from redis-cluster-1
+cluster_state:ok
+cluster_slots_assigned:16384
+cluster_slots_ok:16384
+cluster_slots_pfail:0
+cluster_slots_fail:0
+cluster_known_nodes:6
+cluster_size:3
+cluster_current_epoch:6
+cluster_my_epoch:2
+cluster_stats_messages_ping_sent:1622
+cluster_stats_messages_pong_sent:1630
+cluster_stats_messages_meet_sent:1
+cluster_stats_messages_sent:3253
+cluster_stats_messages_ping_received:1630
+cluster_stats_messages_pong_received:1623
+cluster_stats_messages_received:3253
+total_cluster_links_buffer_limit_exceeded:0
+## CLUSTER NODES from redis-cluster-1
+f9a5e04638a34c9e533827d16d650f273b3353c8 10.244.3.10:6379@16379 master - 0 1798617884000 1 connected 0-5460
+677f1af394dea9a29ea1620f1ee37b8e20b436e4 10.244.4.193:6379@16379 master - 0 1798617885285 3 connected 10923-16383
+9924bc2ad44ca417699bd16a104d5c2da7597263 10.244.4.56:6379@16379 slave f9a5e04638a34c9e533827d16d650f273b3353c8 0 1798617884000 1 connected
+84b0e26cefa4cf46385a855171f92550f6ae4fb8 10.244.5.9:6379@16379 slave 677f1af394dea9a29ea1620f1ee37b8e20b436e4 0 1798617884273 3 connected
+078cd98de4ed567eb427f37ab4e2e54c8b3e2253 10.244.5.28:6379@16379 myself,master - 0 0 2 connected 5461-10922
+a8bc7ee488183deb4ddbc15777e8cc5145c9dba1 10.244.3.189:6379@16379 slave 078cd98de4ed567eb427f37ab4e2e54c8b3e2253 0 1798617885588 2 connected
+## Role of each cluster pod
+redis-cluster-0: role:master 
+redis-cluster-1: role:master 
+redis-cluster-2: role:master 
+redis-cluster-3: role:slave master_host:10.244.4.193 master_port:6379 master_link_status:up 
+redis-cluster-4: role:slave master_host:10.244.3.10 master_port:6379 master_link_status:up 
+redis-cluster-5: role:slave master_host:10.244.5.28 master_port:6379 master_link_status:up 

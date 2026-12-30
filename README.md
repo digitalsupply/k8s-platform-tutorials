@@ -11,7 +11,7 @@
 
 以及对应的**文档、YAML、Python/Shell 脚本**，按分类放在一起，能直接对照复现。
 
-> 最后整理：2026-11-10  
+> 最后整理：2026-12-30  
 > 案例环境：kubeadm Kubernetes `v1.35.9`，3 control-plane + 3 worker；  
 > Cilium `1.20.4`（KPR + Host BPF + BPF masquerade + native routing）；  
 > ArgoCD `v3.5.3`；kube-prometheus-stack `83.7.0`；prometheus-operator `0.90.1`；  
@@ -43,6 +43,7 @@
 | [17 SRE](docs/17-sre/README.md) | SLI/SLO/Error Budget、burn rate 多窗口、症状告警、SEV/IC、Postmortem、变更相关性 | 做 SRE、值班、事故管理的人 |
 | [18 安全](docs/18-security/README.md) | sudo/capability/NNP、SSH CA、auditd/AIDE/Falco、PAM、补丁、CIS/等保/国密、供应链、PSA/NetworkPolicy/mTLS、RBAC 主体（User/Group/kubelet 认证授权/kubeconfig 身份） | 做 Linux/K8s/云原生安全的人 |
 | [19 仓库自审](docs/19-audit/README.md) | 对前 18 章的实测复核：P0 12 条（照抄会失败）、事实/版本/数量漂移清单、内部矛盾台账、现场真实故障 | 维护这套文档的人、想验证「教程是否可信」的人 |
+| [20 Redis 缓存与高可用](docs/20-redis-cache/README.md) | 主从+Sentinel vs Redis Cluster、Chaos Mesh 故障实测、缓存穿透/击穿/雪崩、连接池打满、INFO/SLOWLOG/--bigkeys 诊断 | 管 Redis 高可用、做缓存治理与故障演练的人 |
 
 ---
 
@@ -139,6 +140,7 @@ docs/<章节>/
 | 17 SRE | [`10-slo-incident-alerting.md`](docs/17-sre/10-slo-incident-alerting.md)、[`slo/`](docs/17-sre/assets/slo/compassio-slo-rules.yaml)、[`templates/`](docs/17-sre/assets/templates/postmortem.md)、[`evidence/`](docs/17-sre/assets/evidence/README.md) |
 | 18 安全 | [`linux-baseline.md`](docs/18-security/assets/checklists/linux-baseline.md)、[`k8s-workload-security.md`](docs/18-security/assets/checklists/k8s-workload-security.md)、[`evidence/`](docs/18-security/assets/evidence/README.md) |
 | 19 仓库自审 | [`audit-report.md`](docs/19-audit/audit-report.md)、[`findings/`](docs/19-audit/findings/g1-overview-k8s.md)（169 条明细）、[`ground-truth.md`](docs/19-audit/assets/ground-truth.md) |
+| 20 Redis 缓存与高可用 | [`manifests/`](docs/20-redis-cache/assets/manifests/)、[`app/`](docs/20-redis-cache/assets/app/app.py)、[`results/`](docs/20-redis-cache/assets/results/)、[`chaos/`](docs/20-redis-cache/assets/manifests/chaos/)、[`deploy.sh`](docs/20-redis-cache/scripts/deploy.sh)、[`run-sentinel-failover.sh`](docs/20-redis-cache/scripts/run-sentinel-failover.sh)、[`run-cluster-failover.sh`](docs/20-redis-cache/scripts/run-cluster-failover.sh)、[`run-cache-experiments.sh`](docs/20-redis-cache/scripts/run-cache-experiments.sh)、[`run-pool-experiment.sh`](docs/20-redis-cache/scripts/run-pool-experiment.sh)、[`run-diagnostics.sh`](docs/20-redis-cache/scripts/run-diagnostics.sh)、[`cleanup.sh`](docs/20-redis-cache/scripts/cleanup.sh) |
 
 说明：
 
@@ -179,7 +181,8 @@ k8s-platform-tutorials/
     ├── 16-middleware-os/
     ├── 17-sre/
     ├── 18-security/
-    └── 19-audit/
+    ├── 19-audit/
+    └── 20-redis-cache/
 ```
 
 每个分类目录的统一约定（2026-12 重构后）：

@@ -1,0 +1,47 @@
+# Sentinel failover before kill — 2026-12-30T08:02:07Z
+## pods
+NAME                        READY   STATUS    RESTARTS   AGE    IP             NODE       NOMINATED NODE   READINESS GATES
+cache-lab-b68c9d5c6-v82v8   1/1     Running   0          107s   10.244.3.114   worker01   <none>           <none>
+redis-sentinel-0            1/1     Running   0          13m    10.244.3.21    worker01   <none>           <none>
+redis-sentinel-1            1/1     Running   0          13m    10.244.4.200   worker02   <none>           <none>
+redis-sentinel-2            1/1     Running   0          13m    10.244.5.8     worker03   <none>           <none>
+sentinel-0                  1/1     Running   0          13m    10.244.3.116   worker01   <none>           <none>
+sentinel-1                  1/1     Running   0          13m    10.244.4.135   worker02   <none>           <none>
+sentinel-2                  1/1     Running   0          13m    10.244.5.147   worker03   <none>           <none>
+## sentinel-1 master view
+Defaulted container "sentinel" out of: sentinel, init-sentinel-conf (init)
+redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local
+6379
+--- master fields
+name	mymaster
+ip	redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local
+port	6379
+flags	master
+down-after-milliseconds	5000
+config-epoch	0
+num-slaves	2
+num-other-sentinels	2
+quorum	2
+failover-timeout	60000
+--- replicas fields
+"name","10.244.5.8:6379","ip","10.244.5.8","port","6379","runid","269e2772017ea81278da7c3ef1b4f08eab798447","flags","slave","link-pending-commands","1","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","1029","last-ping-reply","1029","down-after-milliseconds","5000","info-refresh","4179","role-reported","slave","role-reported-time","787500","master-link-down-time","0","master-link-status","ok","master-host","redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local","master-port","6379","slave-priority","100","slave-repl-offset","303735137","replica-announced","1","name","10.244.4.200:6379","ip","10.244.4.200","port","6379","runid","fa4d27905121a109b3fd0e375dba6324ba2a1569","flags","slave","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","754","last-ping-reply","754","down-after-milliseconds","5000","info-refresh","4180","role-reported","slave","role-reported-time","787494","master-link-down-time","0","master-link-status","ok","master-host","redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local","master-port","6379","slave-priority","100","slave-repl-offset","303735137","replica-announced","1"
+--- peers
+"name","e44f030694a8b4a902c0a98019a2653d470735e6","ip","10.244.5.147","port","26379","runid","e44f030694a8b4a902c0a98019a2653d470735e6","flags","sentinel","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","99","last-ping-reply","99","down-after-milliseconds","5000","last-hello-message","400","voted-leader","?","voted-leader-epoch","0","name","579700dab5c03f51ecde4d5b89b04b0627add4fc","ip","10.244.3.116","port","26379","runid","579700dab5c03f51ecde4d5b89b04b0627add4fc","flags","sentinel","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","99","last-ping-reply","99","down-after-milliseconds","5000","last-hello-message","636","voted-leader","?","voted-leader-epoch","0"
+## roles
+-- redis-sentinel-0
+role:master
+connected_slaves:2
+-- redis-sentinel-1
+role:slave
+master_host:redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local
+master_port:6379
+master_link_status:up
+connected_slaves:0
+-- redis-sentinel-2
+role:slave
+master_host:redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local
+master_port:6379
+master_link_status:up
+connected_slaves:0
+## app stats
+{"counters": {"pool_requests": 20, "pool_errors": 5, "pool_socket_timeouts": 5, "pool_success": 15}, "latency_ms": {"samples": 20, "avg": 557.833, "p50": 363.258, "p95": 1503.847, "p99": 1503.993, "max": 1504.029}, "redis_master": {"host": "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local", "port": 6379}, "pool": {"max_connections": 5, "wait_timeout_s": 0.2, "created_connections": 5, "in_use": 0, "available": 5, "socket_timeout_s": 1.5, "direct_host": "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local", "direct_port": 6379}}

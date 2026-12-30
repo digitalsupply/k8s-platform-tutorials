@@ -1,0 +1,74 @@
+## CONFIG slowlog
+slowlog-max-len
+256
+slowlog-log-slower-than
+10000
+## INFO keyspace/clients/memory/replication before
+# Keyspace
+db0:keys=20005,expires=0,avg_ttl=0,subexpiry=0
+connected_clients:8
+blocked_clients:0
+used_memory_human:19.34M
+used_memory_peak_human:22.50M
+maxmemory_human:200.00M
+maxmemory_policy:noeviction
+role:master
+connected_slaves:2
+## SLOWLOG RESET
+OK
+## Executing slow commands (durations are measured by Redis and shown by SLOWLOG/INFO commandstats)
+Lua 5,000,000-iteration loop returned: 12500002500000
+KEYS lab:small:* returned keys: 20000
+HGETALL lab:big:hash returned lines (fields+values): 100000
+LRANGE lab:big:list 0 -1 returned items: 100000
+ZRANGE lab:big:zset 0 -1 returned members: 50000
+## SLOWLOG LEN / GET 10
+3
+8
+1798617832
+98809
+LRANGE
+lab:big:list
+0
+-1
+127.0.0.1:57300
+
+7
+1798617831
+111678
+HGETALL
+lab:big:hash
+127.0.0.1:57288
+
+6
+1798617831
+393560
+EVAL
+local s=0 for i=1,5000000 do s=s+i end return s
+0
+127.0.0.1:57268
+
+## INFO memory/clients/keyspace/stats/commandstats after
+used_memory_human:19.34M
+used_memory_rss_human:31.85M
+used_memory_peak_human:22.57M
+maxmemory_human:200.00M
+maxmemory_policy:noeviction
+# Keyspace
+db0:keys=20005,expires=0,avg_ttl=0,subexpiry=0
+total_commands_processed:5557352
+instantaneous_ops_per_sec:15
+expired_keys:32
+evicted_keys:0
+keyspace_hits:57
+keyspace_misses:0
+cmdstat_zrange:calls=2,usec=19515,usec_per_call=9757.50,rejected_calls=0,failed_calls=0
+cmdstat_eval:calls=2,usec=783513,usec_per_call=391756.50,rejected_calls=0,failed_calls=0
+cmdstat_hgetall:calls=2,usec=217659,usec_per_call=108829.50,rejected_calls=0,failed_calls=0
+cmdstat_keys:calls=2,usec=19211,usec_per_call=9605.50,rejected_calls=0,failed_calls=0
+cmdstat_lrange:calls=2,usec=121900,usec_per_call=60950.00,rejected_calls=0,failed_calls=0
+role:master
+connected_slaves:2
+slave0:ip=10.244.5.8,port=6379,state=online,offset=322697267,lag=0
+slave1:ip=10.244.3.200,port=6379,state=online,offset=322697267,lag=0
+master_repl_offset:322697267

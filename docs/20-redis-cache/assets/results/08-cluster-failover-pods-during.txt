@@ -1,0 +1,7 @@
+NAME              READY   STATUS    RESTARTS   AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+redis-cluster-0   0/1     Running   0          2s    10.244.3.201   worker01   <none>           <none>
+redis-cluster-1   1/1     Running   0          16m   10.244.5.28    worker03   <none>           <none>
+redis-cluster-2   1/1     Running   0          16m   10.244.4.193   worker02   <none>           <none>
+redis-cluster-3   1/1     Running   0          16m   10.244.5.9     worker03   <none>           <none>
+redis-cluster-4   1/1     Running   0          16m   10.244.4.56    worker02   <none>           <none>
+redis-cluster-5   1/1     Running   0          16m   10.244.3.189   worker01   <none>           <none>

@@ -1,0 +1,57 @@
+{
+  "experiment": "cache_penetration",
+  "strategy": "naive",
+  "key_mode": "same",
+  "count": 1000,
+  "concurrency": 50,
+  "ttl": 60,
+  "bloom_build": null,
+  "waves": [
+    {
+      "wave": 1,
+      "wall_ms": 1142.245,
+      "http_status": {
+        "200": 1000
+      },
+      "sources": {
+        "db_miss": 1000
+      },
+      "latency_ms": {
+        "count": 1000,
+        "avg_ms": 54.108,
+        "p50_ms": 51.467,
+        "p95_ms": 66.536,
+        "p99_ms": 102.49,
+        "max_ms": 119.729
+      },
+      "counters": {
+        "requests": 1000,
+        "cache_misses": 1000,
+        "db_calls": 1000
+      }
+    },
+    {
+      "wave": 2,
+      "wall_ms": 1137.778,
+      "http_status": {
+        "200": 1000
+      },
+      "sources": {
+        "db_miss": 1000
+      },
+      "latency_ms": {
+        "count": 1000,
+        "avg_ms": 53.807,
+        "p50_ms": 51.561,
+        "p95_ms": 68.195,
+        "p99_ms": 88.854,
+        "max_ms": 101.524
+      },
+      "counters": {
+        "requests": 1000,
+        "cache_misses": 1000,
+        "db_calls": 1000
+      }
+    }
+  ]
+}

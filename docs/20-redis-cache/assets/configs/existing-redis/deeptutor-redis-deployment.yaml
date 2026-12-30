@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: deeptutor:apps/Deployment:deeptutor/redis
+    deployment.kubernetes.io/revision: "3"
+  creationTimestamp: "2026-10-27T13:50:58Z"
+  generation: 4
+  labels:
+    app: redis
+  name: redis
+  namespace: deeptutor
+  resourceVersion: "113789100"
+  uid: cb30ae16-b9f2-4803-948f-04e192a42e59
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: redis
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-11-08T11:41:48+08:00"
+      labels:
+        app: redis
+    spec:
+      containers:
+      - command:
+        - redis-server
+        - --appendonly
+        - "yes"
+        - --appendfsync
+        - everysec
+        - --maxmemory
+        - 400mb
+        - --maxmemory-policy
+        - noeviction
+        image: 192.168.67.202:8443/deeptutor/redis:7.4-alpine
+        imagePullPolicy: IfNotPresent
+        name: redis
+        ports:
+        - containerPort: 6379
+          name: redis
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          periodSeconds: 5
+          successThreshold: 1
+          tcpSocket:
+            port: 6379
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: "1"
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /data
+          name: data
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: redis-data
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2026-10-27T13:50:58Z"
+    lastUpdateTime: "2026-11-08T03:41:59Z"
+    message: ReplicaSet "redis-6d55d4bf49" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-12-30T01:15:45Z"
+    lastUpdateTime: "2026-12-30T01:15:45Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  observedGeneration: 4
+  readyReplicas: 1
+  replicas: 1
+  terminatingReplicas: 0
+  updatedReplicas: 1

@@ -1,0 +1,178 @@
+# Lab baseline inventory — 2026-12-30T07:51:26Z
+
+## Pods and placement
+NAME                        READY   STATUS      RESTARTS   AGE     IP             NODE       NOMINATED NODE   READINESS GATES
+cache-lab-b695c6597-ngwmx   1/1     Running     0          41s     10.244.3.170   worker01   <none>           <none>
+redis-cluster-0             1/1     Running     0          2m52s   10.244.3.10    worker01   <none>           <none>
+redis-cluster-1             1/1     Running     0          2m52s   10.244.5.28    worker03   <none>           <none>
+redis-cluster-2             1/1     Running     0          2m52s   10.244.4.193   worker02   <none>           <none>
+redis-cluster-3             1/1     Running     0          2m52s   10.244.5.9     worker03   <none>           <none>
+redis-cluster-4             1/1     Running     0          2m52s   10.244.4.56    worker02   <none>           <none>
+redis-cluster-5             1/1     Running     0          2m52s   10.244.3.189   worker01   <none>           <none>
+redis-cluster-init-4vwn2    0/1     Completed   0          116s    10.244.3.101   worker01   <none>           <none>
+redis-sentinel-0            1/1     Running     0          2m52s   10.244.3.21    worker01   <none>           <none>
+redis-sentinel-1            1/1     Running     0          2m52s   10.244.4.200   worker02   <none>           <none>
+redis-sentinel-2            1/1     Running     0          2m52s   10.244.5.8     worker03   <none>           <none>
+sentinel-0                  1/1     Running     0          2m29s   10.244.3.116   worker01   <none>           <none>
+sentinel-1                  1/1     Running     0          2m29s   10.244.4.135   worker02   <none>           <none>
+sentinel-2                  1/1     Running     0          2m29s   10.244.5.147   worker03   <none>           <none>
+
+## Services
+NAME                      TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)              AGE     SELECTOR
+cache-lab                 ClusterIP   10.101.104.155   <none>        80/TCP               2m53s   app=cache-lab
+redis-cluster-headless    ClusterIP   None             <none>        6379/TCP,16379/TCP   2m53s   app=redis-cluster
+redis-sentinel-headless   ClusterIP   None             <none>        6379/TCP             2m53s   app=redis-sentinel
+sentinel                  ClusterIP   10.104.40.188    <none>        26379/TCP            2m53s   app=sentinel
+sentinel-headless         ClusterIP   None             <none>        26379/TCP            2m53s   app=sentinel
+
+## PVCs
+NAME                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+data-redis-cluster-0    Bound    pvc-bfea77b9-5f6f-410f-82e0-d74ea0adab2a   128Mi      RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-cluster-1    Bound    pvc-ccbebe2f-f5ab-4b88-9e64-9bf49d427a66   128Mi      RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-cluster-2    Bound    pvc-a6935ac3-ced6-4fab-bf77-0ec885423d28   128Mi      RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-cluster-3    Bound    pvc-00d71d1f-bdae-48f5-b06f-d2f5b445bdb1   128Mi      RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-cluster-4    Bound    pvc-d1514c10-ec5d-42a5-8e3e-6f3bd96599bd   128Mi      RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-cluster-5    Bound    pvc-de6c86e8-316e-4c1d-a68b-5d4eb35c4415   128Mi      RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-sentinel-0   Bound    pvc-2af73efa-9689-461a-8327-13c8e4703be7   64Mi       RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-sentinel-1   Bound    pvc-03320f11-aa11-405a-a99a-119d1dad753e   64Mi       RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-redis-sentinel-2   Bound    pvc-01d16ca0-be93-4568-8b45-b06971e4576b   64Mi       RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-sentinel-0         Bound    pvc-854d7c12-4199-41bd-9aa2-b2425cf2e07f   64Mi       RWO            nfs-sc         <unset>                 2m53s   Filesystem
+data-sentinel-1         Bound    pvc-44715203-ebe1-4482-b893-7a76dbf3af85   64Mi       RWO            nfs-sc         <unset>                 2m30s   Filesystem
+data-sentinel-2         Bound    pvc-ca89ed41-5835-4c7d-8881-b70e9e2d48b9   64Mi       RWO            nfs-sc         <unset>                 2m30s   Filesystem
+
+## Images / versions
+redis-sentinel-0       Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-sentinel-1       Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-sentinel-2       Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+sentinel-0             Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+sentinel-1             Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+sentinel-2             Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-cluster-0        Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-cluster-1        Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-cluster-2        Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-cluster-3        Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-cluster-4        Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+redis-cluster-5        Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+cache-lab              Python 3.12.14
+
+## Sentinel view (from sentinel-0)
+-- get-master-addr-by-name mymaster
+redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local
+6379
+-- SENTINEL masters (num-slaves/num-other-sentinels/quorum/down-after/failover-timeout)
+"name","mymaster","ip","redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local","port","6379","runid","79294086debd9448e2aa7c1d8e6a6479b8887b93","flags","master","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","294","last-ping-reply","294","down-after-milliseconds","5000","info-refresh","8459","role-reported","master","role-reported-time","149204","config-epoch","0","num-slaves","2","num-other-sentinels","2","quorum","2","failover-timeout","60000","parallel-syncs","1"
+-- replicas CSV (name,ip,port,flags,master-link-status,offset)
+"name","10.244.4.200:6379","ip","10.244.4.200","port","6379","runid","fa4d27905121a109b3fd0e375dba6324ba2a1569","flags","slave","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","388","last-ping-reply","388","down-after-milliseconds","5000","info-refresh","8553","role-reported","slave","role-reported-time","149198","master-link-down-time","0","master-link-status","ok","master-host","redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local","master-port","6379","slave-priority","100","slave-repl-offset","40234","replica-announced","1","name","10.244.5.8:6379","ip","10.244.5.8","port","6379","runid","269e2772017ea81278da7c3ef1b4f08eab798447","flags","slave","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","388","last-ping-reply","388","down-after-milliseconds","5000","info-refresh","8554","role-reported","slave","role-reported-time","149289","master-link-down-time","0","master-link-status","ok","master-host","redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local","master-port","6379","slave-priority","100","slave-repl-offset","40234","replica-announced","1"
+-- peer sentinels CSV
+"name","e44f030694a8b4a902c0a98019a2653d470735e6","ip","10.244.5.147","port","26379","runid","e44f030694a8b4a902c0a98019a2653d470735e6","flags","sentinel","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","339","last-ping-reply","339","down-after-milliseconds","5000","last-hello-message","45","voted-leader","?","voted-leader-epoch","0","name","24c0e4d817466dcbf5771a737d71184f5d320471","ip","10.244.4.135","port","26379","runid","24c0e4d817466dcbf5771a737d71184f5d320471","flags","sentinel","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","4","last-ping-reply","4","down-after-milliseconds","5000","last-hello-message","633","voted-leader","?","voted-leader-epoch","0"
+-- /data/sentinel.conf (password lines redacted)
+port 26379
+bind 0.0.0.0
+protected-mode no
+dir "/data"
+daemonize no
+sentinel resolve-hostnames yes
+sentinel announce-hostnames yes
+sentinel monitor mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 2
+sentinel down-after-milliseconds mymaster 5000
+sentinel failover-timeout mymaster 60000
+
+# Generated by CONFIG REWRITE
+latency-tracking-info-percentiles 50 99 99.9
+user default on sanitize-payload
+sentinel myid 579700dab5c03f51ecde4d5b89b04b0627add4fc
+sentinel config-epoch mymaster 0
+sentinel leader-epoch mymaster 0
+sentinel current-epoch 0
+
+sentinel known-replica mymaster 10.244.4.200 6379
+
+sentinel known-replica mymaster 10.244.5.8 6379
+
+sentinel known-sentinel mymaster 10.244.5.147 26379 e44f030694a8b4a902c0a98019a2653d470735e6
+
+sentinel known-sentinel mymaster 10.244.4.135 26379 24c0e4d817466dcbf5771a737d71184f5d320471
+
+## Redis data node roles (Sentinel stack)
+-- redis-sentinel-0
+role:master
+connected_slaves:2
+slave0:ip=10.244.5.8,port=6379,state=online,offset=42796,lag=1
+slave1:ip=10.244.4.200,port=6379,state=online,offset=42600,lag=1
+-- redis-sentinel-1
+role:slave
+master_host:redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local
+master_port:6379
+master_link_status:up
+connected_slaves:0
+-- redis-sentinel-2
+role:slave
+master_host:redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local
+master_port:6379
+master_link_status:up
+connected_slaves:0
+
+## Config: master Redis node (slowlog, maxmemory, replication safety)
+maxmemory-policy
+noeviction
+min-replicas-to-write
+0
+maxmemory
+209715200
+replica-read-only
+yes
+save
+
+slowlog-max-len
+256
+appendonly
+no
+slowlog-log-slower-than
+10000
+tcp-backlog
+511
+
+## Redis Cluster view
+-- CLUSTER INFO
+cluster_state:ok
+cluster_slots_assigned:16384
+cluster_slots_ok:16384
+cluster_slots_pfail:0
+cluster_slots_fail:0
+cluster_known_nodes:6
+cluster_size:3
+cluster_current_epoch:6
+cluster_my_epoch:1
+cluster_stats_messages_ping_sent:205
+cluster_stats_messages_pong_sent:210
+cluster_stats_messages_sent:415
+cluster_stats_messages_ping_received:205
+cluster_stats_messages_pong_received:205
+cluster_stats_messages_meet_received:5
+cluster_stats_messages_received:415
+total_cluster_links_buffer_limit_exceeded:0
+-- CLUSTER NODES
+84b0e26cefa4cf46385a855171f92550f6ae4fb8 10.244.5.9:6379@16379 slave 677f1af394dea9a29ea1620f1ee37b8e20b436e4 0 1798617088000 3 connected
+f9a5e04638a34c9e533827d16d650f273b3353c8 10.244.3.10:6379@16379 myself,master - 0 0 1 connected 0-5460
+a8bc7ee488183deb4ddbc15777e8cc5145c9dba1 10.244.3.189:6379@16379 slave 078cd98de4ed567eb427f37ab4e2e54c8b3e2253 0 1798617088000 2 connected
+677f1af394dea9a29ea1620f1ee37b8e20b436e4 10.244.4.193:6379@16379 master - 0 1798617089498 3 connected 10923-16383
+078cd98de4ed567eb427f37ab4e2e54c8b3e2253 10.244.5.28:6379@16379 master - 0 1798617088488 2 connected 5461-10922
+9924bc2ad44ca417699bd16a104d5c2da7597263 10.244.4.56:6379@16379 slave f9a5e04638a34c9e533827d16d650f273b3353c8 0 1798617087578 1 connected
+-- CONFIG
+cluster-require-full-coverage
+no
+slowlog-log-slower-than
+10000
+maxmemory-policy
+noeviction
+cluster-enabled
+yes
+maxmemory
+209715200
+cluster-node-timeout
+5000
+cluster-announce-ip
+10.244.3.10
+
+## Cache app stats
+{"counters": {}, "latency_ms": {"samples": 0, "avg": null, "p50": null, "p95": null, "p99": null, "max": null}, "redis_master": {"host": "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local", "port": 6379}, "pool": {"max_connections": 5, "wait_timeout_s": 0.2, "created_connections": 0, "in_use": 0, "available": 0, "socket_timeout_s": 1.5, "direct_host": "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local", "direct_port": 6379}}

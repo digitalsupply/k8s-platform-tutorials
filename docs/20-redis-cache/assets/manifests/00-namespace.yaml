@@ -1,0 +1,33 @@
+# Redis HA / cache lab: namespace, lab-only credentials, quota.
+# Everything in this lab is isolated in namespace redis-lab; existing
+# compassio/deeptutor/argocd Redis instances are NOT modified.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: redis-lab
+  labels:
+    app.kubernetes.io/part-of: redis-cache-lab
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: redis-auth
+  namespace: redis-lab
+type: Opaque
+stringData:
+  # Lab-only password; replace with SealedSecret/ExternalSecret in production.
+  password: RedisLabPass2026
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: redis-lab-quota
+  namespace: redis-lab
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 4Gi
+    limits.cpu: "8"
+    limits.memory: 8Gi
+    pods: "30"
+    persistentvolumeclaims: "20"

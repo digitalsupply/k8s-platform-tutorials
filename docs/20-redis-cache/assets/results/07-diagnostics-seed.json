@@ -1,0 +1,19 @@
+{
+  "seeded": true,
+  "seconds": 3.094,
+  "keys": {
+    "lab:big:string": "1 MiB string",
+    "lab:big:hash": "50000 fields",
+    "lab:big:list": "100000 elements",
+    "lab:big:set": "50000 members",
+    "lab:big:zset": "50000 members",
+    "lab:small:*": "20000 small keys"
+  },
+  "memory_usage_bytes": {
+    "lab:big:string": 1310776,
+    "lab:big:hash": 4386544,
+    "lab:big:list": 2914224,
+    "lab:big:set": 2786544,
+    "lab:big:zset": 5085088
+  }
+}

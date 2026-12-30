@@ -1,0 +1,18 @@
+# Chaos Mesh experiment: keep redis-cluster-0 unavailable for 20s (longer than
+# cluster-node-timeout=5000ms) without deleting it, so its replica
+# redis-cluster-4 is promoted and the data survives.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: redis-lab-failure-cluster-master
+  namespace: redis-lab
+spec:
+  action: pod-failure
+  mode: one
+  duration: "20s"
+  selector:
+    namespaces:
+      - redis-lab
+    pods:
+      redis-lab:
+        - redis-cluster-0

@@ -1,0 +1,179 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"chaos-mesh.org/v1alpha1","kind":"NetworkChaos","metadata":{"annotations":{},"name":"redis-lab-delay-sentinel-master","namespace":"redis-lab"},"spec":{"action":"delay","delay":{"correlation":"50","jitter":"50ms","latency":"300ms"},"direction":"both","duration":"45s","mode":"one","selector":{"namespaces":["redis-lab"],"pods":{"redis-lab":["redis-sentinel-0"]}},"target":{"mode":"all","selector":{"labelSelectors":{"app":"cache-lab"},"namespaces":["redis-lab"]}}}}
+  creationTimestamp: "2026-12-30T07:59:20Z"
+  finalizers:
+  - chaos-mesh/records
+  generation: 17
+  name: redis-lab-delay-sentinel-master
+  namespace: redis-lab
+  resourceVersion: "114125379"
+  uid: 2cf883f4-3e2e-4c11-aa80-bc9f0ec7f604
+spec:
+  action: delay
+  delay:
+    correlation: "50"
+    jitter: 50ms
+    latency: 300ms
+  direction: both
+  duration: 45s
+  mode: one
+  selector:
+    namespaces:
+    - redis-lab
+    pods:
+      redis-lab:
+      - redis-sentinel-0
+  target:
+    mode: all
+    selector:
+      labelSelectors:
+        app: cache-lab
+      namespaces:
+      - redis-lab
+status:
+  conditions:
+  - status: "True"
+    type: Selected
+  - status: "False"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  - status: "False"
+    type: Paused
+  experiment:
+    containerRecords:
+    - events:
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:22Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:22Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:23Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/redis-sentinel-0: unable to flush
+          ip sets for pod redis-sentinel-0'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:23Z"
+        type: Failed
+      id: redis-lab/redis-sentinel-0
+      injectedCount: 0
+      phase: Not Injected/Wait
+      recoveredCount: 0
+      selectorKey: .
+    - events:
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:21Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:22Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:22Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:23Z"
+        type: Failed
+      - message: 'failed to apply for pod redis-lab/cache-lab-56576c5c8-g5zhc: unable
+          to flush ip sets for pod cache-lab-56576c5c8-g5zhc'
+        operation: Apply
+        timestamp: "2026-12-30T07:59:23Z"
+        type: Failed
+      id: redis-lab/cache-lab-56576c5c8-g5zhc
+      injectedCount: 0
+      phase: Not Injected/Wait
+      recoveredCount: 0
+      selectorKey: .Target
+    desiredPhase: Run
+  instances:
+    redis-lab/cache-lab-56576c5c8-g5zhc: 1
+    redis-lab/redis-sentinel-0: 1

@@ -1,0 +1,48 @@
+## INFO server
+redis_version:7.4.12
+redis_mode:standalone
+os:Linux 5.15.0-208-generic x86_64
+process_id:1
+tcp_port:6379
+uptime_in_seconds:1212
+config_file:
+## INFO memory
+used_memory_human:19.56M
+used_memory_rss_human:27.01M
+used_memory_peak_human:22.57M
+maxmemory_human:200.00M
+maxmemory_policy:noeviction
+mem_fragmentation_ratio:1.38
+## INFO clients
+connected_clients:8
+blocked_clients:0
+## INFO persistence
+loading:0
+rdb_last_bgsave_status:ok
+aof_enabled:0
+aof_last_bgrewrite_status:ok
+aof_last_write_status:ok
+## INFO replication
+role:master
+connected_slaves:2
+master_repl_offset:341697231
+## INFO keyspace
+db0:keys=20005,expires=0,avg_ttl=0,subexpiry=0
+DBSIZE: 20005
+## INFO stats (selected)
+total_commands_processed:5871598
+instantaneous_ops_per_sec:65122
+expired_keys:32
+evicted_keys:0
+keyspace_hits:40069
+keyspace_misses:2
+## CONFIG (selected)
+slowlog-max-len	256
+appendonly	no
+maxmemory	209715200
+min-replicas-to-write	0
+replica-read-only	yes
+maxmemory-policy	noeviction
+save	
+slowlog-log-slower-than	10000
+tcp-backlog	511

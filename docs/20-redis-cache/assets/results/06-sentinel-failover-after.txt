@@ -1,0 +1,202 @@
+# Sentinel failover after kill — 2026-12-30T08:02:59Z
+## pods
+cache-lab-b68c9d5c6-v82v8   1/1     Running     0          2m39s   10.244.3.114   worker01   <none>           <none>
+redis-sentinel-0            1/1     Running     0          48s     10.244.3.200   worker01   <none>           <none>
+redis-sentinel-1            1/1     Running     0          14m     10.244.4.200   worker02   <none>           <none>
+redis-sentinel-2            1/1     Running     0          14m     10.244.5.8     worker03   <none>           <none>
+sentinel-0                  1/1     Running     0          14m     10.244.3.116   worker01   <none>           <none>
+sentinel-1                  1/1     Running     0          14m     10.244.4.135   worker02   <none>           <none>
+sentinel-2                  1/1     Running     0          14m     10.244.5.147   worker03   <none>           <none>
+## sentinel-1 master view
+Defaulted container "sentinel" out of: sentinel, init-sentinel-conf (init)
+10.244.4.200
+6379
+--- master fields
+name	mymaster
+ip	10.244.4.200
+port	6379
+flags	master
+down-after-milliseconds	5000
+config-epoch	1
+num-slaves	3
+num-other-sentinels	2
+quorum	2
+failover-timeout	60000
+--- replicas fields
+"name","10.244.3.200:6379","ip","10.244.3.200","port","6379","runid","7baa5dbd00837c56728a0135ee78a46f4cee384a","flags","slave","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","77","last-ping-reply","77","down-after-milliseconds","5000","info-refresh","5811","role-reported","slave","role-reported-time","15942","master-link-down-time","0","master-link-status","ok","master-host","10.244.4.200","master-port","6379","slave-priority","100","slave-repl-offset","303746222","replica-announced","1","name","10.244.5.8:6379","ip","10.244.5.8","port","6379","runid","269e2772017ea81278da7c3ef1b4f08eab798447","flags","slave","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","898","last-ping-reply","898","down-after-milliseconds","5000","info-refresh","1403","role-reported","slave","role-reported-time","41587","master-link-down-time","0","master-link-status","ok","master-host","10.244.4.200","master-port","6379","slave-priority","100","slave-repl-offset","303747209","replica-announced","1","name","redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379","ip","redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local","port","6379","runid","7baa5dbd00837c56728a0135ee78a46f4cee384a","flags","slave","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","898","last-ping-reply","898","down-after-milliseconds","5000","info-refresh","1181","role-reported","slave","role-reported-time","41587","master-link-down-time","0","master-link-status","ok","master-host","10.244.4.200","master-port","6379","slave-priority","100","slave-repl-offset","303747209","replica-announced","1"
+--- peers
+"name","e44f030694a8b4a902c0a98019a2653d470735e6","ip","10.244.5.147","port","26379","runid","e44f030694a8b4a902c0a98019a2653d470735e6","flags","sentinel","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","579","last-ping-reply","579","down-after-milliseconds","5000","last-hello-message","248","voted-leader","?","voted-leader-epoch","0","name","579700dab5c03f51ecde4d5b89b04b0627add4fc","ip","10.244.3.116","port","26379","runid","579700dab5c03f51ecde4d5b89b04b0627add4fc","flags","sentinel","link-pending-commands","0","link-refcount","1","last-ping-sent","0","last-ok-ping-reply","579","last-ping-reply","579","down-after-milliseconds","5000","last-hello-message","324","voted-leader","?","voted-leader-epoch","0"
+## roles
+-- redis-sentinel-0
+role:slave
+master_host:10.244.4.200
+master_port:6379
+master_link_status:up
+connected_slaves:0
+run_id=7baa5dbd00837c56728a0135ee78a46f4cee384a
+-- redis-sentinel-1
+role:master
+connected_slaves:2
+slave0:ip=10.244.5.8,port=6379,state=online,offset=303747348,lag=1
+slave1:ip=10.244.3.200,port=6379,state=online,offset=303747348,lag=1
+run_id=fa4d27905121a109b3fd0e375dba6324ba2a1569
+-- redis-sentinel-2
+role:slave
+master_host:10.244.4.200
+master_port:6379
+master_link_status:up
+connected_slaves:0
+run_id=269e2772017ea81278da7c3ef1b4f08eab798447
+## app stats
+{"counters": {"pool_requests": 20, "pool_errors": 5, "pool_socket_timeouts": 5, "pool_success": 15, "requests": 220, "cache_misses": 2, "db_calls": 2, "cache_hits": 196, "errors": 22}, "latency_ms": {"samples": 240, "avg": 49.788, "p50": 0.515, "p95": 7.171, "p99": 1502.424, "max": 1504.029}, "redis_master": {"host": "10.244.4.200", "port": 6379}, "pool": {"max_connections": 5, "wait_timeout_s": 0.2, "created_connections": 5, "in_use": 0, "available": 5, "socket_timeout_s": 1.5, "direct_host": "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local", "direct_port": 6379}}
+## sentinel-0 log (tail)
+1:X 30 Dec 2026 08:02:17.618 # +selected-slave slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:17.618 * +failover-state-send-slaveof-noone slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:17.685 * +failover-state-wait-promotion slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.438 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:18.438 # +promoted-slave slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.438 # +failover-state-reconf-slaves master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.488 * +slave-reconf-sent slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.652 # -odown master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.731 * +slave-reconf-inprog slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.731 * +slave-reconf-done slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.831 # +failover-end master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.831 # +switch-master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.832 * +slave slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.833 * +slave slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.837 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:23.892 # +sdown slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:34.091 # -sdown slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:44.086 * +convert-to-slave slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:49.098 * +slave slave 10.244.3.200:6379 10.244.3.200 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:49.102 * Sentinel new configuration saved on disk
+## sentinel-1 log (tail, failover messages)
+1:X 30 Dec 2026 07:49:00.600 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1:X 30 Dec 2026 07:49:00.600 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+1:X 30 Dec 2026 07:49:00.600 * Configuration loaded
+1:X 30 Dec 2026 07:49:00.601 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+1:X 30 Dec 2026 07:49:00.601 * monotonic clock: POSIX clock_gettime
+1:X 30 Dec 2026 07:49:00.603 * Running mode=sentinel, port=26379.
+1:X 30 Dec 2026 07:49:00.607 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:00.607 * Sentinel ID is 24c0e4d817466dcbf5771a737d71184f5d320471
+1:X 30 Dec 2026 07:49:00.607 # +monitor master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 quorum 2
+1:X 30 Dec 2026 07:49:00.697 * +slave slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:00.702 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:00.703 * +slave slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:00.706 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:01.898 * +sentinel sentinel 579700dab5c03f51ecde4d5b89b04b0627add4fc 10.244.3.116 26379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:01.902 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:02.448 * +sentinel sentinel e44f030694a8b4a902c0a98019a2653d470735e6 10.244.5.147 26379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:02.453 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:14.067 * +reboot master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:14.264 * +fix-slave-config slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:15.077 * +fix-slave-config slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:15.281 * +fix-slave-config slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:16.197 * +fix-slave-config slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:16.322 * +fix-slave-config slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:17.297 * +fix-slave-config slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:17.400 * +fix-slave-config slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:17.602 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:17.602 # +new-epoch 1
+1:X 30 Dec 2026 08:02:17.606 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:17.606 # +vote-for-leader 579700dab5c03f51ecde4d5b89b04b0627add4fc 1
+1:X 30 Dec 2026 08:02:18.513 # +config-update-from sentinel 579700dab5c03f51ecde4d5b89b04b0627add4fc 10.244.3.116 26379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.513 # +switch-master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.514 * +slave slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.514 * +slave slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.518 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:23.585 # +sdown slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:44.159 * +slave slave 10.244.3.200:6379 10.244.3.200 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:44.163 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:48.907 # -sdown slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+## sentinel-2 log (tail, failover messages)
+1:X 30 Dec 2026 07:49:00.443 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1:X 30 Dec 2026 07:49:00.443 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+1:X 30 Dec 2026 07:49:00.443 * Configuration loaded
+1:X 30 Dec 2026 07:49:00.443 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+1:X 30 Dec 2026 07:49:00.443 * monotonic clock: POSIX clock_gettime
+1:X 30 Dec 2026 07:49:00.445 * Running mode=sentinel, port=26379.
+1:X 30 Dec 2026 07:49:00.449 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:00.449 * Sentinel ID is e44f030694a8b4a902c0a98019a2653d470735e6
+1:X 30 Dec 2026 07:49:00.449 # +monitor master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 quorum 2
+1:X 30 Dec 2026 07:49:00.450 # Failed to resolve hostname 'redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local'
+1:X 30 Dec 2026 07:49:00.451 * +slave slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:00.455 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:00.455 * +slave slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:00.459 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:01.904 * +sentinel sentinel 579700dab5c03f51ecde4d5b89b04b0627add4fc 10.244.3.116 26379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:01.909 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 07:49:02.607 * +sentinel sentinel 24c0e4d817466dcbf5771a737d71184f5d320471 10.244.4.135 26379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 07:49:02.611 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:13.557 * +fix-slave-config slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:13.977 * +fix-slave-config slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:15.184 * +fix-slave-config slave 10.244.4.200:6379 10.244.4.200 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:15.688 * +fix-slave-config slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:16.723 # +sdown master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:17.521 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:17.521 # +new-epoch 1
+1:X 30 Dec 2026 08:02:17.524 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:17.524 # +vote-for-leader 579700dab5c03f51ecde4d5b89b04b0627add4fc 1
+1:X 30 Dec 2026 08:02:17.873 # +odown master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 #quorum 2/2
+1:X 30 Dec 2026 08:02:17.873 * Next failover delay: I will not start a failover before Wed Dec 30 08:04:18 2026
+1:X 30 Dec 2026 08:02:18.516 # +config-update-from sentinel 579700dab5c03f51ecde4d5b89b04b0627add4fc 10.244.3.116 26379 @ mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379
+1:X 30 Dec 2026 08:02:18.516 # +switch-master mymaster redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.517 * +slave slave 10.244.5.8:6379 10.244.5.8 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.518 * +slave slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:18.521 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:23.528 # +sdown slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:48.611 * +slave slave 10.244.3.200:6379 10.244.3.200 6379 @ mymaster 10.244.4.200 6379
+1:X 30 Dec 2026 08:02:48.615 * Sentinel new configuration saved on disk
+1:X 30 Dec 2026 08:02:48.843 # -sdown slave redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379 redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local 6379 @ mymaster 10.244.4.200 6379
+## redis-sentinel-0 log (bootstrap + role change)
+1:C 30 Dec 2026 08:02:12.270 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1:C 30 Dec 2026 08:02:12.270 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+1:C 30 Dec 2026 08:02:12.270 * Configuration loaded
+1:M 30 Dec 2026 08:02:12.270 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+1:M 30 Dec 2026 08:02:12.270 * monotonic clock: POSIX clock_gettime
+1:M 30 Dec 2026 08:02:12.272 * Running mode=standalone, port=6379.
+1:M 30 Dec 2026 08:02:12.273 * Server initialized
+1:M 30 Dec 2026 08:02:12.273 * Ready to accept connections tcp
+1:S 30 Dec 2026 08:02:44.087 * Before turning into a replica, using my own master parameters to synthesize a cached master: I may be able to synchronize with the new master with just a partial transfer.
+1:S 30 Dec 2026 08:02:44.087 * Connecting to MASTER 10.244.4.200:6379
+1:S 30 Dec 2026 08:02:44.087 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:02:44.087 * REPLICAOF 10.244.4.200:6379 enabled (user request from 'id=13 addr=10.244.3.116:38790 laddr=10.244.3.200:6379 fd=9 name=sentinel-579700da-cmd age=10 idle=0 flags=x db=0 sub=0 psub=0 ssub=0 multi=4 watch=0 qbuf=200 qbuf-free=20274 argv-mem=4 multi-mem=180 rbs=1024 rbp=1024 obl=45 oll=0 omem=0 tot-mem=22704 events=r cmd=exec user=default redir=-1 resp=2 lib-name= lib-ver=')
+1:S 30 Dec 2026 08:02:44.087 * Non blocking connect for SYNC fired the event.
+1:S 30 Dec 2026 08:02:44.087 * Master replied to PING, replication can continue...
+1:S 30 Dec 2026 08:02:44.088 * Trying a partial resynchronization (request 52dadf48d5e734ae1836a7ab3fcb571a1c584be7:1).
+1:S 30 Dec 2026 08:02:44.088 * Full resync from master: 6052da745b12b25e6bc5b517ff0b9a818c0091b7:303744100
+1:S 30 Dec 2026 08:02:44.091 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+1:S 30 Dec 2026 08:02:44.092 * Discarding previously cached master state.
+1:S 30 Dec 2026 08:02:44.092 * MASTER <-> REPLICA sync: Flushing old data
+1:S 30 Dec 2026 08:02:44.093 * MASTER <-> REPLICA sync: Loading DB in memory
+1:S 30 Dec 2026 08:02:44.093 * Loading RDB produced by version 7.4.12
+1:S 30 Dec 2026 08:02:44.094 * RDB age 0 seconds
+1:S 30 Dec 2026 08:02:44.094 * RDB memory usage when created 2.56 Mb
+1:S 30 Dec 2026 08:02:44.094 * Done loading RDB, keys loaded: 1, keys expired: 0.
+1:S 30 Dec 2026 08:02:44.094 * MASTER <-> REPLICA sync: Finished with success
+## redis-sentinel-1 log (promotion)
+1:S 30 Dec 2026 08:02:12.379 # Error condition on socket for SYNC: Connection refused
+1:S 30 Dec 2026 08:02:12.785 * Connecting to MASTER redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local:6379
+1:S 30 Dec 2026 08:02:12.786 * MASTER <-> REPLICA sync started
+1:S 30 Dec 2026 08:02:13.158 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:S 30 Dec 2026 08:02:13.974 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:S 30 Dec 2026 08:02:14.264 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:S 30 Dec 2026 08:02:15.181 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:S 30 Dec 2026 08:02:15.282 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:S 30 Dec 2026 08:02:16.322 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:S 30 Dec 2026 08:02:17.389 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:S 30 Dec 2026 08:02:17.400 * REPLICAOF would result into synchronization with the master we are already connected with. No operation performed.
+1:M 30 Dec 2026 08:02:17.710 * Discarding previously cached master state.
+1:M 30 Dec 2026 08:02:17.710 * Setting secondary replication ID to 3091f90b0608a04987bb6f3c9b92644945346f96, valid up to offset: 303737238. New replication ID is 6052da745b12b25e6bc5b517ff0b9a818c0091b7
+1:M 30 Dec 2026 08:02:17.710 * MASTER MODE enabled (user request from 'id=393 addr=10.244.3.116:49008 laddr=10.244.4.200:6379 fd=10 name=sentinel-579700da-cmd age=0 idle=0 flags=x db=0 sub=0 psub=0 ssub=0 multi=4 watch=0 qbuf=188 qbuf-free=20286 argv-mem=4 multi-mem=169 rbs=1024 rbp=45 obl=45 oll=0 omem=0 tot-mem=22693 events=r cmd=exec user=default redir=-1 resp=2 lib-name= lib-ver=')
+1:M 30 Dec 2026 08:02:18.515 * Replica 10.244.5.8:6379 asks for synchronization
+1:M 30 Dec 2026 08:02:18.515 * Partial resynchronization request from 10.244.5.8:6379 accepted. Sending 358 bytes of backlog starting from offset 303737238.
+1:M 30 Dec 2026 08:02:44.113 * Replica 10.244.3.200:6379 asks for synchronization
+1:M 30 Dec 2026 08:02:44.113 * Partial resynchronization not accepted: Replication ID mismatch (Replica asked for '52dadf48d5e734ae1836a7ab3fcb571a1c584be7', my replication IDs are '6052da745b12b25e6bc5b517ff0b9a818c0091b7' and '3091f90b0608a04987bb6f3c9b92644945346f96')
+1:M 30 Dec 2026 08:02:44.113 * Starting BGSAVE for SYNC with target: replicas sockets
+1:M 30 Dec 2026 08:02:44.114 * Background RDB transfer started by pid 2969
+2969:C 30 Dec 2026 08:02:44.116 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1:M 30 Dec 2026 08:02:44.116 * Diskless rdb transfer, done reading from pipe, 1 replicas still up.
+1:M 30 Dec 2026 08:02:44.119 * Background RDB transfer terminated with success
+1:M 30 Dec 2026 08:02:44.119 * Streamed RDB transfer with replica 10.244.3.200:6379 succeeded (socket). Waiting for REPLCONF ACK from replica to enable streaming
+1:M 30 Dec 2026 08:02:44.119 * Synchronization with replica 10.244.3.200:6379 succeeded

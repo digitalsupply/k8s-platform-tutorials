@@ -1,0 +1,14 @@
+# Post-Sentinel-failover write/read check through the app — 2026-12-30T08:08:26Z
+## app /reset (flush=1), then GET /cache/4242 (cache miss -> DB -> SETEX)
+reset: (200, '{"reset": true, "flushed": true}')
+get 4242: (200, '{"key": "4242", "value": {"id": 4242, "name": "user-4242"}, "source": "db"}')
+get 4242 again: (200, '{"key": "4242", "value": {"id": 4242, "name": "user-4242"}, "source": "cache"}')
+stats: {"counters": {"requests": 2, "cache_misses": 1, "db_calls": 1, "cache_hits": 1}, "latency_ms": {"samples": 2, "avg": 28.149, "p50": 28.149, "p95": 51.834, "p99": 53.94, "max": 54.466}, "redis_master": {"host": "10.244.4.200", "port": 6379}, "pool": {"max_connections": 5, "wait_timeout_s": 0.2, "created_connections": 0, "in_use": 0, "available": 0, "socket_timeout_s": 1.5, "direct_host": "redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local", "direct_port": 6379}}
+## cache:4242 on new master redis-sentinel-1 (10.244.4.200)
+{"id": 4242, "name": "user-4242"}
+## cache:4242 on old master redis-sentinel-0 (now replica, 10.244.3.200)
+{"id": 4242, "name": "user-4242"}
+## roles after write test
+redis-sentinel-0: role:slave master_host:10.244.4.200 master_link_status:up 
+redis-sentinel-1: role:master 
+redis-sentinel-2: role:slave master_host:10.244.4.200 master_link_status:up 

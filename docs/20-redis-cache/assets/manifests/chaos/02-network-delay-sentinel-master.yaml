@@ -1,0 +1,30 @@
+# Chaos Mesh experiment: add 300ms +/- 50ms latency between cache-lab and the
+# Sentinel master redis-sentinel-0. Used to exhaust the app's 5-connection pool
+# (wait timeout 200ms < 300ms command latency).
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: redis-lab-delay-sentinel-master
+  namespace: redis-lab
+spec:
+  action: delay
+  mode: one
+  selector:
+    namespaces:
+      - redis-lab
+    pods:
+      redis-lab:
+        - redis-sentinel-0
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - redis-lab
+      labelSelectors:
+        app: cache-lab
+  delay:
+    latency: "300ms"
+    jitter: "50ms"
+    correlation: "50"
+  direction: both
+  duration: "45s"

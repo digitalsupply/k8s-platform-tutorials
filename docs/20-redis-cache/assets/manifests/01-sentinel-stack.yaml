@@ -1,0 +1,348 @@
+# Redis Master-Slave + Sentinel lab (1 master + 2 replicas + 3 sentinels).
+# Pods are spread one-per-worker by required podAntiAffinity and kept off
+# control-plane nodes (Chaos Mesh daemon runs on the 3 workers).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-sentinel-scripts
+  namespace: redis-lab
+data:
+  start-redis.sh: |
+    #!/bin/sh
+    set -eu
+    POD_FQDN="${POD_NAME}.redis-sentinel-headless.redis-lab.svc.cluster.local"
+    MASTER0="redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local"
+    ROLE="replica"
+    TARGET="$MASTER0"
+    if [ "$POD_NAME" = "redis-sentinel-0" ]; then
+      ROLE="master"
+    fi
+
+    # After a failover, a restarted pod must not come back as a second master.
+    # Ask the Sentinel service who the current master is; fall back to the
+    # deterministic bootstrap role when no Sentinel is reachable yet.
+    DESIRED=""
+    if [ "$(REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h sentinel.redis-lab.svc.cluster.local -p 26379 PING 2>/dev/null || true)" = "PONG" ]; then
+      DESIRED="$(REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h sentinel.redis-lab.svc.cluster.local -p 26379 --raw SENTINEL get-master-addr-by-name mymaster 2>/dev/null | sed -n '1p' || true)"
+    fi
+    if [ -n "$DESIRED" ]; then
+      if [ "$DESIRED" = "$POD_FQDN" ]; then
+        ROLE="master"
+        echo "bootstrap: sentinel reports I am master ($DESIRED)"
+      else
+        ROLE="replica"
+        TARGET="$DESIRED"
+        echo "bootstrap: following sentinel master $DESIRED"
+      fi
+    else
+      echo "bootstrap: sentinel not ready; deterministic role=$ROLE target=$TARGET"
+    fi
+
+    set -- redis-server \
+      --port 6379 --bind 0.0.0.0 --protected-mode no \
+      --requirepass "$REDIS_PASSWORD" --masterauth "$REDIS_PASSWORD" \
+      --appendonly no --save "" --dir /data \
+      --repl-diskless-sync yes --repl-diskless-sync-delay 0 \
+      --tcp-keepalive 60 --maxmemory 200mb --maxmemory-policy noeviction \
+      --slowlog-log-slower-than 10000 --slowlog-max-len 256
+    if [ "$ROLE" = "replica" ]; then
+      set -- "$@" --replicaof "$TARGET" 6379
+    fi
+    exec "$@"
+  start-sentinel.sh: |
+    #!/bin/sh
+    set -eu
+    if [ ! -s /data/sentinel.conf ]; then
+      echo "missing /data/sentinel.conf (initContainer did not run?)" >&2
+      exit 1
+    fi
+    exec redis-server /data/sentinel.conf --sentinel
+  sentinel.conf.tpl: |
+    port 26379
+    bind 0.0.0.0
+    protected-mode no
+    requirepass __REDIS_PASSWORD__
+    dir /data
+    daemonize no
+    sentinel resolve-hostnames yes
+    sentinel announce-hostnames yes
+    sentinel monitor mymaster __MASTER_FQDN__ 6379 2
+    sentinel auth-pass mymaster __REDIS_PASSWORD__
+    sentinel down-after-milliseconds mymaster 5000
+    sentinel failover-timeout mymaster 60000
+    sentinel parallel-syncs mymaster 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-sentinel-headless
+  namespace: redis-lab
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: redis-sentinel
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-headless
+  namespace: redis-lab
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: sentinel
+  ports:
+    - name: sentinel
+      port: 26379
+      targetPort: 26379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel
+  namespace: redis-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: sentinel
+  ports:
+    - name: sentinel
+      port: 26379
+      targetPort: 26379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-sentinel
+  namespace: redis-lab
+  labels:
+    app: redis-sentinel
+spec:
+  serviceName: redis-sentinel-headless
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: redis-sentinel
+  template:
+    metadata:
+      labels:
+        app: redis-sentinel
+    spec:
+      terminationGracePeriodSeconds: 10
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: redis-sentinel
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "/scripts/start-redis.sh"]
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: password
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h 127.0.0.1 -p 6379 PING | grep -q PONG
+            initialDelaySeconds: 3
+            periodSeconds: 3
+            timeoutSeconds: 2
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h 127.0.0.1 -p 6379 PING | grep -q PONG
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: scripts
+          configMap:
+            name: redis-sentinel-scripts
+            defaultMode: 0755
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: nfs-sc
+        resources:
+          requests:
+            storage: 64Mi
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sentinel
+  namespace: redis-lab
+  labels:
+    app: sentinel
+spec:
+  serviceName: sentinel-headless
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: sentinel
+  template:
+    metadata:
+      labels:
+        app: sentinel
+    spec:
+      terminationGracePeriodSeconds: 10
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: sentinel
+              topologyKey: kubernetes.io/hostname
+      initContainers:
+        - name: init-sentinel-conf
+          image: redis:7.4-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              if [ ! -s /data/sentinel.conf ]; then
+                sed \
+                  -e "s|__MASTER_FQDN__|redis-sentinel-0.redis-sentinel-headless.redis-lab.svc.cluster.local|g" \
+                  -e "s|__REDIS_PASSWORD__|$REDIS_PASSWORD|g" \
+                  /config/sentinel.conf.tpl > /data/sentinel.conf
+                chmod 600 /data/sentinel.conf
+                echo "initialized /data/sentinel.conf"
+              else
+                echo "keeping existing /data/sentinel.conf (persisted sentinel state)"
+              fi
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: password
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: data
+              mountPath: /data
+      containers:
+        - name: sentinel
+          image: redis:7.4-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "/scripts/start-sentinel.sh"]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: password
+          ports:
+            - name: sentinel
+              containerPort: 26379
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h 127.0.0.1 -p 26379 PING | grep -q PONG
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h 127.0.0.1 -p 26379 PING | grep -q PONG
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: config
+          configMap:
+            name: redis-sentinel-scripts
+        - name: scripts
+          configMap:
+            name: redis-sentinel-scripts
+            defaultMode: 0755
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: nfs-sc
+        resources:
+          requests:
+            storage: 64Mi
