@@ -44,6 +44,12 @@
 | kubeadm 证书过期演练 | **完成**（2026-12-16，master01 实测）——通道分断定位 + renew 修复 + kubeadm ExtKeyUsage bug 绕行（guides/07） |
 | 控制面 HA 演练 | **完成**（2026-12-16 实测）——双 Master 停机：quorum 丢失读+写全断（非"只读"）、VIP 漂移正常、恢复 ~3 分钟；etcd 磁盘满预案（guides/08）；SLO 定义见 17 章 guides/03 |
 
+## 事故复盘记录
+
+| 日期 | 复盘 | 要点 |
+|---|---|---|
+| 2026-12-30 | [chaos-mesh-pod-anomaly-20261230.md](notes/chaos-mesh-pod-anomaly-20261230.md) | Chaos Mesh `vw46m` Failed/OutOfmemory、`jpfzz` worker03 inotify 耗尽、`chaos-dns-server` 两次重启；根因链路串起 [PVE 宿主机坏内存](../12-proxmox-pve/notes/pve-host-unexpected-reboot-memory-ecc-2026-12-30.md) 引发的 15h47m 全集群/监控停机、ArgoCD 24h 缓存 + Helm 随机 `rollme` |
+
 ## 重要踩坑速查
 
 | 坑 | 一句话 | 详见 |
@@ -51,7 +57,9 @@
 | 1 | 仪表盘报警先还原数据源——Headlamp 警告 = K8s Warning 事件 | [01](guides/01-incident-postmortems.md) §1 |
 | 2 | 下线组件漏 CRD/证书/PVC = 残留泄漏 | [01](guides/01-incident-postmortems.md) §2 |
 | 3 | 不可逆操作先备份+dry-run——rm/mkfs/delete ns | [02](guides/02-three-irreversibles.md) §2 |
+| 4 | `kubectl get` 显示 `Unknown` ≠ 原因未知：`Failed/OutOfmemory` 被容器 terminated `Unknown` 覆盖，要看 `.status.phase/.reason` | [note](notes/chaos-mesh-pod-anomaly-20261230.md) §4 |
+| 5 | `too many open files` 不一定是 fd limit：节点 `fs.inotify.max_user_instances` 会被高密度 Pod 耗尽 | [note](notes/chaos-mesh-pod-anomaly-20261230.md) §5 |
 
 ## 原始资料
 
-`notes/` 5 篇全保留；根目录 `10-three-irreversibles.md` 与 `assets/three-irreversibles/` 实测证据。
+`notes/` 6 篇全保留（含 2026-12-30 Chaos Mesh Pod 异常与全集群停机复盘）；根目录 `10-three-irreversibles.md` 与 `assets/three-irreversibles/` 实测证据。

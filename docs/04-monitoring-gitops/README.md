@@ -46,6 +46,7 @@
 | 3 | Prometheus 走 NFS = SPOF + 高延迟 → 迁 Ceph RBD | [02](guides/02-monitoring-stack.md) §2 |
 | 4 | 死规则长期 pending 从不 firing = 噪音，季度清理 | [05](guides/05-alerting-governance.md) §5 |
 | 5 | 告警疲劳头号原因：不可执行的规则堆积 | [05](guides/05-alerting-governance.md) §7 |
+| 6 | 监控/告警/Ceph/ArgoCD 与集群同宿主：宿主机坏内存卡死 15h47m，监控全盲且无外部 deadman | [复盘](../09-incidents-and-readiness/notes/chaos-mesh-pod-anomaly-20261230.md) §3.3 |
 
 ## 资产、脚本与原始资料
 

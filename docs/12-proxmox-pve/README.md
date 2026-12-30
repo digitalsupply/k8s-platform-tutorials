@@ -40,8 +40,9 @@ PVE 存储布局            guides/01
 | 2 | thin pool 满 = 所有 VM 写盘失败（超分代价） | [01](guides/01-pve-storage-layout.md) §4 |
 | 3 | cloud-init 只做出声明基座，持续配置走 Ansible | [02](guides/02-batch-vm-deploy.md) §5 |
 | 4 | 快照 ≠ 备份（同池一起完蛋） | [03](guides/03-kvm-virtio-fundamentals.md) §4 |
+| 5 | 单台 PVE 承载全部 K8s+Ceph：坏内存 MCE → 宿主卡死 15.5h → 全集群/监控一起停 | [PVE 复盘](notes/pve-host-unexpected-reboot-memory-ecc-2026-12-30.md)、[Pod 异常复盘](../09-incidents-and-readiness/notes/chaos-mesh-pod-anomaly-20261230.md) |
 
 ## 资产与原始资料
 
 - **资产**：`assets/kvm-cloud-boot/`、`assets/iac/`、`assets/xceuler/`（引导/IaC 证据）
-- **原始资料**：`notes/` 6 篇全保留；根目录 `10-kvm-qemu-virtio-cloud-boot.md`；`iac/` 六篇 + labs（IaC 实战层）
+- **原始资料**：`notes/` 7 篇全保留（含 2026-12-30 [PVE 宿主机意外重启复盘](notes/pve-host-unexpected-reboot-memory-ecc-2026-12-30.md)）；根目录 `10-kvm-qemu-virtio-cloud-boot.md`；`iac/` 六篇 + labs（IaC 实战层）

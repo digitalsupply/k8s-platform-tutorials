@@ -3,6 +3,7 @@
 > 主机：`teacher`（Proxmox VE 节点，Inspur SA5212M5，2× Xeon Gold 6138）
 > 事件：2026-12-29 17:19 / 17:25 两次内核 panic 重启；随后一次启动卡在 `Loading initial ramdisk ...` 约 15.5 小时，2026-12-30 09:08 由人工到 BMC 断电重上电恢复。
 > 结论先行：**不是人为重启、不是正常重启、不是看门狗误触发；是一根内存条（`CPU1_C1D0`）反复报不可纠正 ECC，引发致命 Machine Check Exception，内核 panic 后平台自动 warm reset。第三次启动同样被同一硬件故障卡死在 early boot。**
+> 连锁影响：该宿主承载全部 K8s 6 节点 + Ceph 3 节点，卡死期间全集群与监控停机 15h47m；K8s 侧异常（Chaos Mesh `vw46m` admission 拒绝、`jpfzz` inotify 崩溃等）见 [Chaos Mesh Pod 异常复盘](../../09-incidents-and-readiness/notes/chaos-mesh-pod-anomaly-20261230.md)。
 
 ---
 
